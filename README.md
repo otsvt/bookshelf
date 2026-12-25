@@ -24,7 +24,7 @@ Books live in three bands: Reading, Want to read and Finished. The same shelf ca
 ## Tech Stack
 
 - Vue 3
-- JavaScript
+- TypeScript
 - Vite
 - Tailwind CSS
 - IndexedDB

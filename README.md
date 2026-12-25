@@ -1,34 +1,34 @@
-# Книжная полка
+# Bookshelf
 
-Личная полка на Vue 3: «Читаю», «Хочу прочитать», «Прочитал».
+A personal bookshelf built with Vue 3: Reading, Want to read, Finished. The interface is in English and Russian.
 
-## Запуск
+## Getting started
 
 ```
 npm install
 npm run dev
 ```
 
-Откроется на http://localhost:5180. Порт закреплён, потому что браузер хранит книги отдельно для каждого адреса.
+Opens at http://localhost:5180. The port is fixed because the browser stores books separately for each address.
 
-## Где лежат книги
+## Where books are stored
 
-В браузере (IndexedDB), базы на сервере нет. У каждого компьютера и браузера своя полка. Если очистить данные сайта, она пропадёт, поэтому в меню «⋯» есть сохранение в файл и загрузка из него.
+In the browser (IndexedDB); there is no server database. Every computer and browser has its own shelf. Clearing the site data deletes it, so the "⋯" menu can save the shelf to a file and load it back.
 
-За хранение отвечает один файл, `src/lib/storage.js`.
+All storage code is in one file, `src/lib/storage.js`.
 
-## Поиск
+## Search
 
-- ФантЛаб и Open Library работают сразу, без ключей.
-- Google Books нужен в основном для нон-фикшна и требует бесплатный ключ. Локально впишите его в файл `.env.local`: `GOOGLE_KEY=...`. На Cloudflare: `npx wrangler secret put GOOGLE_KEY`. В браузер ключ не попадает, запросы идут через `worker/google.js`.
+- FantLab and Open Library work out of the box, no keys needed.
+- Google Books mostly helps with non-fiction and needs a free key. Locally, put it in `.env.local`: `GOOGLE_KEY=...`. On Cloudflare: `npx wrangler secret put GOOGLE_KEY`. The key never reaches the browser: requests go through `worker/google.js`.
 
-## Выкладка на Cloudflare
+## Deploying to Cloudflare
 
 ```
 npx wrangler login
 npm run deploy
 ```
 
-## Проверки
+## Tests
 
 `npm test`

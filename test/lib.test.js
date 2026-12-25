@@ -7,18 +7,18 @@ import { GENRES } from '../src/lib/genres.js'
 import { GENRES_EN, messages } from '../src/lib/i18n.js'
 import { googleSearch } from '../worker/google.js'
 
-test('фамилии с частицами', () => {
+test('surnames with particles', () => {
   assert.deepEqual(splitName('Урсула Ле Гуин'), { last: 'Ле Гуин', first: 'Урсула' })
   assert.deepEqual(splitName('Хосе Ортега-и-Гассет'), { last: 'Ортега-и-Гассет', first: 'Хосе' })
   assert.deepEqual(splitName('Гомер'), { last: 'Гомер', first: '' })
 })
-test('сравнение книг не зависит от ё, регистра и знаков', () => {
+test('book comparison ignores ё, case and punctuation', () => {
   assert.equal(norm('Обделённые!'), 'обделенные')
   assert.ok(sameBook({ title: 'Луна — суровая хозяйка', author: 'А' }, { title: 'луна суровая хозяйка', author: 'а' }))
   assert.deepEqual(authorsOf({ author: 'А Б, В Г' }), ['А Б', 'В Г'])
 })
-test('склонение', () => assert.deepEqual([1, 3, 11, 25].map((n) => plural(n, 'а', 'б', 'в')), ['а', 'б', 'в', 'в']))
-test('жанры сводятся к короткому списку', () => {
+test('Russian plurals', () => assert.deepEqual([1, 3, 11, 25].map((n) => plural(n, 'а', 'б', 'в')), ['а', 'б', 'в', 'в']))
+test('genres are reduced to a short list', () => {
   const votes = (label) => ({ classificatory: { genre_group: [{ genre_group_id: 1, genre: [{ label, percent: 1 }] }] } })
   assert.equal(genreFromFantlab(votes('Фантастика')), 'Фантастика')
   assert.equal(genreFromFantlab(votes('Реализм')), 'Проза')
@@ -31,19 +31,19 @@ test('жанры сводятся к короткому списку', () => {
   assert.equal(genreFromCategories([], 'Экономика за один урок'), 'Экономика')
   assert.equal(genreFromCategories([], 'Чемодан'), '')
 })
-test('посторонние находки отсекаются, двойники сливаются', () => {
+test('unrelated results are dropped and duplicates merged', () => {
   assert.ok(!relevant({ title: 'Нацистские врачи', author: 'Х' }, 'Анатомия государства'))
   assert.ok(relevant({ title: 'Чемодан', author: 'Сергей Довлатов' }, 'довлатова чемодан'))
   const [b, ...rest] = merge([[{ title: 'Зона', author: 'Д', cover: '' }], [{ title: 'зона', author: 'д', cover: 'x' }]])
   assert.equal(rest.length, 0)
   assert.equal(b.cover, 'x')
 })
-test('Google без ключа молча выключен, чужие сайты не пускаем', async () => {
+test('Google is silently off without a key, other sites are refused', async () => {
   const ask = (h) => googleSearch(new Request('http://x/api/google?q=a', { headers: h }), '')
   assert.deepEqual(await (await ask({})).json(), { items: [], disabled: true })
   assert.equal((await ask({ 'sec-fetch-site': 'cross-site' })).status, 403)
 })
-test('оба языка переведены полностью', () => {
+test('both languages are fully translated', () => {
   assert.deepEqual(Object.keys(messages.en).sort(), Object.keys(messages.ru).sort())
   assert.deepEqual(Object.keys(GENRES_EN).sort(), [...GENRES].sort())
 })

@@ -16,7 +16,7 @@ export const norm = (s) =>
 
 export const sameBook = (a, b) => norm(a.title) === norm(b.title) && norm(a.author) === norm(b.author)
 
-/** Описания из каталогов приходят с HTML и BB-кодами: оставляем только текст. */
+/** Catalog descriptions come with HTML and BBCode: keep only the text. */
 export function plain(s) {
   if (!s) return ''
   const doc = new DOMParser().parseFromString(s.replace(/<br\s*\/?>|<\/p>/gi, '\n'), 'text/html')
@@ -42,7 +42,7 @@ export function hash(s) {
 }
 
 /**
- * Без пометки языка шрифт заголовков рисует кириллицу болгарскими формами букв.
- * Помечаем сами книги, а не страницу: интерфейс может быть на английском.
+ * Without a language tag the heading font draws Cyrillic with Bulgarian letterforms.
+ * Tag the books rather than the page, since the UI may be in English.
  */
 export const langOf = (book) => (/[а-яё]/i.test(`${book.title}${book.author}`) ? 'ru' : null)

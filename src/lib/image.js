@@ -1,4 +1,4 @@
-/** Уменьшает картинку с диска: полке хватает 600 пикселей в ширину. */
+/** Shrinks an image from disk: 600 pixels wide is enough for the shelf. */
 export async function shrinkImage(file) {
   const bitmap = await createImageBitmap(file)
   const k = Math.min(1, 600 / bitmap.width, 900 / bitmap.height)

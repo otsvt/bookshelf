@@ -32,7 +32,7 @@ onBeforeUnmount(() => observer.disconnect())
 
 watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
   await nextTick()
-  // Новая книга встаёт первой: показываем начало полосы.
+  // A new book goes first, so scroll back to the start of the band.
   if (now.length > before.length) row.value?.scrollTo({ left: 0, behavior: 'smooth' })
   measure()
   setTimeout(measure, 350)
@@ -71,7 +71,7 @@ watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
 <style scoped>
 .band {
   --pad: 29px;
-  /* Высота обложки: полосы делят экран поровну, но не мельчат и не раздуваются. */
+  /* Cover height: bands split the screen evenly without getting too small or too large. */
   --h: clamp(224px, calc((100vh - var(--bar)) / var(--n, 3) - var(--pad) * 2), 372px);
   position: relative; display: grid; grid-template-columns: var(--label) minmax(0, 1fr);
   padding-left: var(--side); flex: 1 0 auto; transition: background 0.2s ease;
@@ -98,7 +98,7 @@ h2 { padding: 28px 24px 0 0; font: 900 88px/0.86 var(--display); letter-spacing:
 .face:hover { transform: translateY(-4px); }
 .face.lifted { opacity: 0.25; transform: none; }
 
-/* Кнопка прижата к низу, поэтому у соседних книг она всегда на одной высоте. */
+/* The button is pinned to the bottom, so it sits at the same height for every book. */
 .info { display: flex; flex-direction: column; width: 184px; height: var(--h); padding-top: 3px; }
 .info h3 {
   font: 900 40px/0.95 var(--display); overflow-wrap: anywhere;

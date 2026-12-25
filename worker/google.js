@@ -1,4 +1,4 @@
-// Поиск в Google Books. Ключ живёт только здесь, на сервере, и в браузер не попадает.
+// Google Books search. The key lives only here, on the server, and never reaches the browser.
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,

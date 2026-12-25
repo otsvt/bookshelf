@@ -11,7 +11,7 @@ export const lang = ref(LANGS.includes(saved()) ? saved() : 'en')
 
 export function setLang(value) {
   lang.value = value
-  try { localStorage.setItem(KEY, value) } catch { /* приватное окно: язык проживёт до закрытия */ }
+  try { localStorage.setItem(KEY, value) } catch { /* private window: the choice lasts until it is closed */ }
 }
 
 const en = {
@@ -77,7 +77,7 @@ export function t(key, ...args) {
   return typeof m === 'function' ? m(...args) : m
 }
 
-// В книгах жанр всегда записан по-русски, чтобы полка не зависела от языка. Переводится только показ.
+// Books always store the genre in Russian so the shelf does not depend on the UI language. Only the display is translated.
 export const GENRES_EN = {
   Фантастика: 'Science fiction', Фэнтези: 'Fantasy', Детективы: 'Crime', Ужасы: 'Horror', Проза: 'Fiction', Поэзия: 'Poetry',
   Детские: 'Children’s', Экономика: 'Economics', Политика: 'Politics', Философия: 'Philosophy', История: 'History',

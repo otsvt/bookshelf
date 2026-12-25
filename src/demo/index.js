@@ -23,7 +23,7 @@ export const demoBooks = () =>
     updatedAt: 1,
   }))
 
-/** Приглушает яркий цвет обложки под светлую тему. */
+/** Tones a bright cover colour down to suit the light theme. */
 function mute(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
   const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min

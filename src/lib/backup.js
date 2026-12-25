@@ -16,10 +16,10 @@ export const safeCover = (s) =>
 
 const str = (v, max) => (typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, max) : '')
 
-/** Файл мог быть исправлен руками, поэтому берём из него только известные поля. */
+/** The file may have been edited by hand, so only known fields are taken from it. */
 export function parseBackup(text) {
   const list = JSON.parse(text)?.books
-  if (!Array.isArray(list)) throw new Error('Нет списка книг')
+  if (!Array.isArray(list)) throw new Error('No book list')
   return list
     .filter((b) => b && str(b.title, 1).trim() && ['now', 'want', 'read'].includes(b.status))
     .map((b) => ({

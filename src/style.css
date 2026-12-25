@@ -13,7 +13,7 @@
   --side: 48px;
   --label: 372px;
   --bar: 84px;
-  /* Все переходы берут длительность и кривую отсюда. */
+  /* Every transition takes its duration and easing from here. */
   --quick: 0.16s ease;
   --move: 0.3s cubic-bezier(0.22, 0.8, 0.24, 1);
 }

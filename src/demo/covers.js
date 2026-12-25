@@ -1,5 +1,5 @@
-// Рисованные обложки из макета. Используются только книгами-примерами.
-// w: толщина, h: высота, f: шрифт обложки
+// Illustrated covers from the mockup. Used only by the sample books.
+// w: thickness, h: height, tt: cover title font
 const S=(...a)=>a.join('');
 const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
 const C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;

@@ -119,7 +119,7 @@ h2 { padding-right: 60px; font: 900 64px/0.9 var(--display); }
 ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 26px 32px; }
 li { display: flex; gap: 18px; min-width: 0; }
 .mini { flex: none; width: 96px; }
-/* Кнопка на уровне нижнего края обложки, какой бы длины ни было название. */
+/* The button lines up with the bottom of the cover, however long the title is. */
 .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 h3 { font: 900 27px/0.95 var(--display); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; padding-bottom: 2px; }
 .text p { margin-top: 4px; font-size: 15px; font-weight: 400; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

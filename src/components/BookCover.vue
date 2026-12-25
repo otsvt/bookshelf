@@ -17,7 +17,7 @@ const size = computed(() => fitTitle(props.book.title, { max: 21, width: 86 }))
       v-if="book.cover && !broken" :src="book.cover" alt="" draggable="false"
       referrerpolicy="no-referrer" @error="broken = true"
     />
-    <!-- Рисунок берётся только из кода сайта (src/demo), не из данных полки -->
+    <!-- The drawing comes only from the site's own code (src/demo), never from shelf data -->
     <div v-else-if="view.svg" class="drawn" v-html="view.svg"></div>
     <template v-else>
       <svg class="shape" viewBox="0 0 100 80" :fill="view.art" preserveAspectRatio="xMidYMax slice">

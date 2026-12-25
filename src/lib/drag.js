@@ -3,8 +3,8 @@ import { books, moveBook } from './shelf.js'
 
 export const drag = reactive({ book: null, over: '', flying: false, x: 0, y: 0, width: 0 })
 
-const START = 6 // сдвиг в пикселях, после которого нажатие считается перетаскиванием
-const EDGE = 90 // у края экрана страница прокручивается сама
+const START = 6 // pixels moved before a press counts as a drag
+const EDGE = 90 // the page scrolls by itself this close to the screen edge
 let ghost = null
 export const setGhost = (el) => (ghost = el)
 
@@ -12,7 +12,7 @@ const bandAt = (x, y) => document.elementFromPoint(x, y)?.closest('[data-band]')
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function startDrag(e, book) {
-  // Пальцем листают полку, а статус на телефоне меняют в карточке книги.
+  // Touch scrolls the shelf; on phones the status is changed in the book panel.
   if (e.button !== 0 || e.pointerType === 'touch' || drag.book) return
   const from = { x: e.clientX, y: e.clientY }
   const rect = e.currentTarget.getBoundingClientRect()
@@ -53,7 +53,7 @@ export function startDrag(e, book) {
     cancelAnimationFrame(frame)
     document.documentElement.style.cursor = ''
     if (!active) return
-    // Отпускание мыши не должно открыть карточку книги.
+    // Releasing the mouse must not open the book panel.
     const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault() }
     addEventListener('click', swallow, { capture: true, once: true })
     setTimeout(() => removeEventListener('click', swallow, { capture: true }), 0)
@@ -76,8 +76,8 @@ export function startDrag(e, book) {
 }
 
 /**
- * Уходящие элементы растворяются там, где стояли, пока соседи занимают их место.
- * Места запоминаются до перерисовки: после первого же ухода остальные сдвигаются.
+ * Leaving elements fade out where they stood while their neighbours take the space.
+ * Positions are saved before the re-render: once the first one leaves, the rest shift.
  */
 export function usePinned(selector) {
   const places = new Map()
@@ -94,7 +94,7 @@ export function usePinned(selector) {
   }
 }
 
-/** Книга долетает до своего нового места, а не исчезает в воздухе. */
+/** The book flies to its new place instead of vanishing in mid-air. */
 async function land(id) {
   const target = document.querySelector(`[data-book="${CSS.escape(id)}"]`)
   if (!target || !ghost || calm()) return
@@ -106,6 +106,6 @@ async function land(id) {
   const flight = ghost.animate([{ transform: 'rotate(5deg)' }, { transform: `translate(${dx}px, ${dy}px) scale(${b.width / drag.width})` }], {
     duration: 240, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'forwards',
   })
-  // В свёрнутой вкладке анимация может замереть, поэтому ждём её не дольше полусекунды.
+  // Animations can freeze in a background tab, so wait half a second at most.
   await Promise.race([flight.finished.catch(() => {}), new Promise((r) => setTimeout(r, 500))])
 }

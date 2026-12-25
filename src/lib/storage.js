@@ -1,5 +1,5 @@
-// Единственное место, которое знает, где лежат книги. Сейчас это IndexedDB браузера.
-// Чтобы перейти на общую полку, достаточно заменить эти четыре функции на запросы к серверу.
+// The only place that knows where books are stored. For now it is the browser's IndexedDB.
+// To move to a shared shelf, replace these functions with requests to a server.
 const open = () =>
   new Promise((resolve, reject) => {
     const req = indexedDB.open('bookshelf', 1)
@@ -34,5 +34,5 @@ export const deleteBooks = (ids) =>
     for (const id of ids) s.delete(id)
   }).then(announce)
 
-// Полка открыта в двух вкладках: вторая узнаёт об изменениях.
+// The shelf is open in two tabs: the other one learns about changes.
 export const onOutsideChange = (fn) => channel.addEventListener('message', fn)

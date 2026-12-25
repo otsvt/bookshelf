@@ -12,12 +12,12 @@ import { t } from './lib/i18n.js'
 import { look } from './lib/look.js'
 import { addDemo, bands, books, filter, ready, start, toast, visible } from './lib/shelf.js'
 
-const panel = ref(null) // { type: 'book', id } или { type: 'add', query }
+const panel = ref(null) // { type: 'book', id } or { type: 'add', query }
 const veil = ref(false)
 const openBook = computed(() => panel.value?.type === 'book' && books.value.find((b) => b.id === panel.value.id))
 const panelOpen = computed(() => panel.value?.type === 'add' || !!openBook.value)
 
-// Пустые полосы скрыты, но во время перетаскивания на них нужно куда-то положить книгу.
+// Empty bands are hidden, but while dragging they must be there to drop a book on.
 const shown = computed(() => bands.value.filter((b) => b.books.length || (drag.book && !drag.flying)))
 const filled = computed(() => bands.value.filter((b) => b.books.length).length)
 

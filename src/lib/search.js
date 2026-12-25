@@ -13,8 +13,8 @@ async function get(url, signal) {
   return res.json()
 }
 
-// ФантЛаб не любит частых запросов: отвечает отказом, который браузер видит как обрыв связи.
-// Поэтому запросы идут по одному с паузой, а неудачный повторяется один раз.
+// FantLab dislikes frequent requests: it refuses them in a way the browser sees as a network failure.
+// So requests go one at a time with a pause, and a failed one is retried once.
 let queue = Promise.resolve()
 function fl(path, signal) {
   const job = queue.then(async () => {
@@ -31,11 +31,11 @@ function fl(path, signal) {
   return job
 }
 
-// Статьи, рецензии и отдельные стихи на полку не ставят.
+// Articles, reviews and single poems do not belong on a shelf.
 const BOOK_KINDS = /роман|повест|сборник|цикл|документальн|монограф|антолог|пьес|поэм|сказк|эпопе|комикс|манга|энциклопед|учебн/i
 
 async function fantlab(q, signal, push) {
-  // На запрос из одного автора первые страницы занимают статьи о нём, а его книги идут дальше.
+  // For an author-only query the first pages are filled with articles about the author; the books come later.
   const pages = { 1: 3, 2: 2 }[q.split(/\s+/).length] ?? 1
   const all = []
   for (let page = 1; page <= pages; page++) {
@@ -125,7 +125,7 @@ async function google(q, signal) {
     })
 }
 
-/** Каталоги любят отвечать не на то. Оставляем книги, где нашлась хотя бы половина слов запроса. */
+/** Catalogs often return unrelated books. Keep those matching at least half of the query words. */
 export function relevant(book, q) {
   const stem = (w) => w.slice(0, Math.max(3, w.length - 2))
   const words = norm(q).split(' ').filter((w) => w.length > 2)
@@ -134,7 +134,7 @@ export function relevant(book, q) {
   return words.filter((w) => text.includes(stem(w))).length * 2 >= words.length
 }
 
-/** Одна и та же книга из разных каталогов: дополняем первую находку данными остальных. */
+/** The same book from several catalogs: fill the first match in with data from the others. */
 export function merge(lists) {
   const out = []
   for (const b of lists.flat()) {
@@ -145,7 +145,7 @@ export function merge(lists) {
   return out
 }
 
-/** Каталоги отвечают с разной скоростью, поэтому находки отдаются по мере поступления. */
+/** Catalogs answer at different speeds, so results are passed on as they arrive. */
 export async function searchCatalogs(q, signal, onUpdate) {
   const digits = q.replace(/[\s-]/g, '')
   const isbn = /^(\d{13}|\d{9}[\dXxХх])$/.test(digits) ? digits : ''
@@ -164,7 +164,7 @@ export async function searchCatalogs(q, signal, onUpdate) {
   return { failed: failed > 1 }
 }
 
-/** Перед тем как поставить книгу на полку, добираем описание, жанр и обложку. */
+/** Before a book goes on the shelf, fetch its description, genre and cover. */
 export async function details(found) {
   const book = {
     title: found.title,
@@ -181,7 +181,7 @@ export async function details(found) {
     book.about ||= plain(work.work_description)
     book.cover ||= flCover(bestEdition(work))
   } catch {
-    // Каталог не ответил: книга встанет с тем, что уже известно.
+    // The catalog did not answer: the book is added with what is already known.
   }
   return book
 }

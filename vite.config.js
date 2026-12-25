@@ -2,7 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { googleSearch } from './worker/google.js'
 
-// В разработке /api/google отвечает тот же код, что и на Cloudflare.
+// In development /api/google is served by the same code as on Cloudflare.
 const localApi = (key) => ({
   name: 'local-api',
   configureServer(server) {
@@ -20,6 +20,6 @@ const localApi = (key) => ({
 
 export default defineConfig(({ mode }) => ({
   plugins: [vue(), localApi(loadEnv(mode, process.cwd(), '').GOOGLE_KEY)],
-  // Порт закреплён: браузер хранит полку отдельно для каждого адреса, и на другом порту она была бы пустой.
+  // Fixed port: the browser keeps a separate shelf per origin, so another port would show an empty one.
   server: { port: 5180, strictPort: true },
 }))

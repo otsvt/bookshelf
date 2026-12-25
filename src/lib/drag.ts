@@ -1,18 +1,21 @@
 import { nextTick, onBeforeUpdate, reactive } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 import type { Book, Status } from '../types.ts'
-import { books, moveBook } from './shelf.ts'
+import type { Slot } from './order.ts'
+import { books, placeBook } from './shelf.ts'
 
 interface Drag {
   book: Book | null
   over: Status | ''
+  slot: Slot | null
+  index: number
   flying: boolean
   x: number
   y: number
   width: number
 }
 
-export const drag = reactive<Drag>({ book: null, over: '', flying: false, x: 0, y: 0, width: 0 })
+export const drag = reactive<Drag>({ book: null, over: '', slot: null, index: -1, flying: false, x: 0, y: 0, width: 0 })
 
 const START = 6
 const EDGE = 90
@@ -23,6 +26,19 @@ export const setGhost = (el: Element | ComponentPublicInstance | null) => {
 
 const bandAt = (x: number, y: number) =>
   (document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-band]')?.dataset.band ?? '') as Status | ''
+const rowOf = (band: Status | '') => (band ? document.querySelector<HTMLElement>(`[data-band="${band}"] [data-row]`) : null)
+
+function slotAt(row: HTMLElement | null, x: number, id: string) {
+  if (!row) return { slot: null, index: -1 }
+  const all = [...row.querySelectorAll<HTMLElement>('[data-item]')]
+  const mine = all.findIndex((el) => el.dataset.item === id)
+  const items = all.filter((_, i) => i !== mine)
+  const start = row.getBoundingClientRect().left - row.scrollLeft
+  const found = items.findIndex((el) => x < start + el.offsetLeft + (el.querySelector<HTMLElement>('[data-book]')?.offsetWidth ?? 0) / 2)
+  const index = found < 0 ? items.length : found
+  const slot = { before: items[index]?.dataset.item ?? '', after: items[index - 1]?.dataset.item ?? '' }
+  return { slot: index === mine ? null : slot, index }
+}
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function startDrag(e: PointerEvent, book: Book) {
@@ -38,13 +54,19 @@ export function startDrag(e: PointerEvent, book: Book) {
     drag.x = last.x - grip.x
     drag.y = last.y - grip.y
     drag.over = bandAt(last.x, last.y)
+    Object.assign(drag, slotAt(rowOf(drag.over), last.x, book.id))
   }
   const scroll = () => {
     const speed = last.y < EDGE ? last.y - EDGE : Math.max(0, last.y - innerHeight + EDGE)
-    if (speed) {
-      scrollBy(0, speed / 6)
-      place()
+    if (speed) scrollBy(0, speed / 6)
+    const row = rowOf(drag.over)
+    const before = row?.scrollLeft
+    if (row) {
+      const { left, right } = row.getBoundingClientRect()
+      const side = last.x < left + EDGE ? Math.max(last.x - left, 0) - EDGE : Math.max(0, last.x - right + EDGE)
+      if (side) row.scrollLeft += side / 6
     }
+    if (speed || row?.scrollLeft !== before) place()
     frame = requestAnimationFrame(scroll)
   }
   const move = (ev: PointerEvent) => {
@@ -70,8 +92,8 @@ export function startDrag(e: PointerEvent, book: Book) {
     addEventListener('click', swallow, { capture: true, once: true })
     setTimeout(() => removeEventListener('click', swallow, { capture: true }), 0)
 
-    if (drop && drag.over && books.value.some((b) => b.id === book.id)) moveBook(book.id, drag.over)
-    drag.over = ''
+    if (drop && drag.over && drag.slot && books.value.some((b) => b.id === book.id)) placeBook(book.id, drag.over, drag.slot)
+    Object.assign(drag, { over: '', slot: null, index: -1 })
     drag.flying = true
     await nextTick()
     await land(book.id)
@@ -106,14 +128,17 @@ export function usePinned(selector: () => string) {
 }
 
 async function land(id: string) {
-  const target = document.querySelector(`[data-book="${CSS.escape(id)}"]`)
-  if (!target || !ghost || calm()) return
+  const target = document.querySelector<HTMLElement>(`[data-item="${CSS.escape(id)}"]`)
+  const row = target?.closest<HTMLElement>('[data-row]')
+  const cover = target?.querySelector<HTMLElement>('[data-book]')
+  if (!target || !row || !cover || !ghost || calm()) return
   const a = ghost.getBoundingClientRect()
-  const b = target.getBoundingClientRect()
-  if (!b.width) return
-  const dx = b.left + b.width / 2 - (a.left + a.width / 2)
-  const dy = b.top + b.height / 2 - (a.top + a.height / 2)
-  const flight = ghost.animate([{ rotate: '5deg' }, { rotate: '0deg', translate: `${dx}px ${dy}px`, scale: b.width / drag.width }], {
+  const box = row.getBoundingClientRect()
+  const width = cover.offsetWidth
+  if (!width) return
+  const dx = box.left + target.offsetLeft - row.scrollLeft + width / 2 - (a.left + a.width / 2)
+  const dy = box.top + target.offsetTop + cover.offsetHeight / 2 - (a.top + a.height / 2)
+  const flight = ghost.animate([{ rotate: '5deg' }, { rotate: '0deg', translate: `${dx}px ${dy}px`, scale: width / drag.width }], {
     duration: 240, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'forwards',
   })
   await Promise.race([flight.finished.catch(() => {}), new Promise((r) => setTimeout(r, 500))])

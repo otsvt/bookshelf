@@ -22,8 +22,19 @@ const row = ref<HTMLElement | null>(null)
 const back = ref(false)
 const forth = ref(false)
 const isTarget = computed(() => drag.over === props.band.id && drag.book?.status !== props.band.id)
+const held = computed(() => props.band.books.findIndex((b) => b.id === drag.book?.id))
 const reading = computed(() => props.band.id === 'now')
 const single = computed(() => reading.value && props.band.books.length === 1)
+
+function stepsAside(i: number) {
+  const to = drag.index
+  if (drag.over !== props.band.id || to < 0) return 0
+  const from = held.value
+  if (from < 0) return i >= to ? 1 : 0
+  if (i === from) return to - from
+  if (i < from) return i >= to ? 1 : 0
+  return i <= to ? -1 : 0
+}
 
 function measure() {
   const el = row.value
@@ -41,7 +52,7 @@ onBeforeUnmount(() => observer.disconnect())
 
 watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
   await nextTick()
-  if (now.length > before.length) row.value?.scrollTo({ left: 0, behavior: 'smooth' })
+  if (!before.split(',').includes(now.split(',')[0]!)) row.value?.scrollTo({ left: 0, behavior: 'smooth' })
   measure()
   setTimeout(measure, 350)
 })
@@ -65,12 +76,16 @@ watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
 
     <div class="relative min-w-0">
       <div
-        ref="row"
+        ref="row" data-row
         class="relative -ml-5.5 flex min-h-(--row-h) items-start gap-5.5 overflow-x-auto py-(--pad) pr-7 pl-5.5 no-scrollbar"
         @scroll.passive="measure"
       >
         <TransitionGroup name="book" @before-leave="pinLeaving" @after-leave="measure">
-          <article v-for="b in band.books" :key="b.id" class="flex flex-none gap-5.5" data-item>
+          <article
+            v-for="(b, i) in band.books" :key="b.id" class="step-aside flex flex-none gap-5.5"
+            :class="{ 'transition-transform duration-200': drag.book && !drag.flying }"
+            :style="{ '--steps': stepsAside(i) }" :data-item="b.id"
+          >
             <button
               class="h-(--cover-h) w-(--cover-w) cursor-grab rounded-xs transition-all duration-200"
               :class="drag.book?.id === b.id ? 'opacity-25' : 'hover:-translate-y-1'"

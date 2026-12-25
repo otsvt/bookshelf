@@ -211,6 +211,15 @@
     }
   }
 
+  .step-aside {
+    --step: calc(var(--cover-w) + --spacing(5.5));
+    translate: calc(var(--step) * var(--steps)) 0;
+  }
+
+  .band-now .step-aside:not(:only-child) {
+    --step: calc(var(--cover-w) + --spacing(57));
+  }
+
   .band-now {
     --inset: 14px;
   }

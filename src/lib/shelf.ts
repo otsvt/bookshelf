@@ -1,6 +1,7 @@
 import { computed, reactive, ref } from 'vue'
 import type { Band, Book, BookData, FilterItem, Status } from '../types.ts'
 import { deleteBooks, loadBooks, onOutsideChange, saveBooks } from './storage.ts'
+import { byOrder, reorder, type Slot } from './order.ts'
 import { authorsOf, norm, sameBook, splitName } from './text.ts'
 import { GENRES } from './genres.ts'
 import type { IconName } from './icons.ts'
@@ -69,6 +70,13 @@ export function moveBook(id: string, status: Status, { undo = false } = {}) {
   const before = { status: book.status, movedAt: book.movedAt }
   updateBook(id, { status, movedAt: Date.now() })
   if (undo) notify(t('moved', book.title, t(status)), () => updateBook(id, before))
+}
+
+export function placeBook(id: string, status: Status, slot: Slot) {
+  const places = reorder(books.value.filter((b) => b.status === status), id, slot)
+  const changed = books.value.filter((b) => places.has(b.id))
+  for (const b of changed) Object.assign(b, { movedAt: places.get(b.id), updatedAt: Date.now(), ...(b.id === id ? { status } : {}) })
+  guard(saveBooks(changed))
 }
 
 export function removeBook(id: string) {
@@ -148,6 +156,6 @@ export const visible = computed(() => {
 export const bands = computed<Band[]>(() =>
   STATUSES.map((s) => ({
     id: s.id,
-    books: visible.value.filter((b) => b.status === s.id).sort((a, b) => b.movedAt - a.movedAt),
+    books: visible.value.filter((b) => b.status === s.id).sort(byOrder),
   })),
 )

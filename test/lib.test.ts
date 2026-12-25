@@ -4,6 +4,7 @@ import { genreFromCategories, genreFromFantlab } from '../src/lib/genres.ts'
 import type { FoundBook } from '../src/types.ts'
 import { authorsOf, norm, plural, sameBook, splitName } from '../src/lib/text.ts'
 import { merge, rank, relevant, searchCatalogs } from '../src/lib/search.ts'
+import { byOrder, reorder } from '../src/lib/order.ts'
 import { GENRES } from '../src/lib/genres.ts'
 import { GENRES_EN, messages } from '../src/lib/i18n.ts'
 import { googleSearch } from '../worker/google.ts'
@@ -87,4 +88,25 @@ test('more books are appended without moving or repeating the shown ones', async
   const sent = asked.length
   await search.more()
   assert.equal(asked.length, sent)
+})
+test('a dropped book lands next to its new neighbour, hidden books stay put', () => {
+  const band = [{ id: 'a', movedAt: 40 }, { id: 'b', movedAt: 30 }, { id: 'c', movedAt: 30 }, { id: 'd', movedAt: 10 }]
+  const after = (id: string, slot: { before: string; after: string }, list = band) => {
+    const places = reorder(list, id, slot, 100)
+    const all = list.some((b) => b.id === id) ? list : [...list, { id, movedAt: 0 }]
+    return all.map((b) => ({ ...b, movedAt: places.get(b.id) ?? b.movedAt })).sort(byOrder).map((b) => b.id).join('')
+  }
+  assert.equal(after('d', { before: 'a', after: '' }), 'dabc')
+  assert.equal(after('a', { before: '', after: 'd' }), 'bcda')
+  assert.equal(after('d', { before: 'c', after: 'a' }), 'abdc')
+  assert.equal(after('x', { before: 'b', after: 'a' }), 'axbcd')
+  assert.equal(after('x', { before: '', after: '' }), 'xabcd')
+  let list = band
+  for (let i = 0; i < 200; i++) {
+    const id = i % 2 ? 'c' : 'd'
+    const places = reorder(list, id, { before: 'b', after: 'a' }, 100)
+    list = list.map((b) => ({ ...b, movedAt: places.get(b.id) ?? b.movedAt }))
+    const ids = [...list].sort(byOrder).map((b) => b.id)
+    assert.equal(ids.indexOf(id) + 1, ids.indexOf('b'))
+  }
 })

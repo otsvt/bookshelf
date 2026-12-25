@@ -3,6 +3,8 @@ import test from 'node:test'
 import { genreFromCategories, genreFromFantlab } from '../src/lib/genres.js'
 import { authorsOf, norm, plural, sameBook, splitName } from '../src/lib/text.js'
 import { merge, relevant } from '../src/lib/search.js'
+import { GENRES } from '../src/lib/genres.js'
+import { GENRES_EN, messages } from '../src/lib/i18n.js'
 import { googleSearch } from '../worker/google.js'
 
 test('фамилии с частицами', () => {
@@ -40,4 +42,8 @@ test('Google без ключа молча выключен, чужие сайт�
   const ask = (h) => googleSearch(new Request('http://x/api/google?q=a', { headers: h }), '')
   assert.deepEqual(await (await ask({})).json(), { items: [], disabled: true })
   assert.equal((await ask({ 'sec-fetch-site': 'cross-site' })).status, 403)
+})
+test('оба языка переведены полностью', () => {
+  assert.deepEqual(Object.keys(messages.en).sort(), Object.keys(messages.ru).sort())
+  assert.deepEqual(Object.keys(GENRES_EN).sort(), [...GENRES].sort())
 })

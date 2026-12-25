@@ -2,7 +2,6 @@ import type { BookData } from '../types.ts'
 
 const PARTICLES = new Set(['ле', 'ла', 'де', 'ди', 'да', 'дю', 'ван', 'фон', 'дер', 'ден', 'дель', 'le', 'la', 'de', 'di', 'du', 'van', 'von', 'der'])
 
-/** «Урсула Ле Гуин» → { last: 'Ле Гуин', first: 'Урсула' } */
 export function splitName(name: string) {
   const words = name.trim().split(/\s+/)
   let i = words.length - 1
@@ -20,7 +19,6 @@ type Named = Pick<BookData, 'title' | 'author'>
 
 export const sameBook = (a: Named, b: Named) => norm(a.title) === norm(b.title) && norm(a.author) === norm(b.author)
 
-/** Catalog descriptions come with HTML and BBCode: keep only the text. */
 export function plain(s?: string | null) {
   if (!s) return ''
   const doc = new DOMParser().parseFromString(s.replace(/<br\s*\/?>|<\/p>/gi, '\n'), 'text/html')
@@ -45,8 +43,4 @@ export function hash(s: string) {
   return h
 }
 
-/**
- * Without a language tag the heading font draws Cyrillic with Bulgarian letterforms.
- * Tag the books rather than the page, since the UI may be in English.
- */
 export const langOf = (book: Named) => (/[а-яё]/i.test(`${book.title}${book.author}`) ? 'ru' : undefined)

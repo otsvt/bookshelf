@@ -23,7 +23,6 @@ const openBook = computed(() => {
 })
 const panelOpen = computed(() => panel.value?.type === 'add' || !!openBook.value)
 
-// Empty bands are hidden, but while dragging they must be there to drop a book on.
 const shown = computed(() => bands.value.filter((b) => b.books.length || (drag.book && !drag.flying)))
 const filled = computed(() => bands.value.filter((b) => b.books.length).length)
 

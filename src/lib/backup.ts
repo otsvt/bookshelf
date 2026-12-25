@@ -17,7 +17,6 @@ export const safeCover = (s: unknown) =>
 
 const str = (v: unknown, max: number) => (typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, max) : '')
 
-/** The file may have been edited by hand, so only known fields are taken from it. */
 export function parseBackup(text: string): Book[] {
   const list: unknown = JSON.parse(text)?.books
   if (!Array.isArray(list)) throw new Error('No book list')

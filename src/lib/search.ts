@@ -3,7 +3,6 @@ import type { BookData, FoundBook } from '../types.ts'
 import { genreFromCategories, genreFromFantlab, type FantlabGenres } from './genres.ts'
 import { norm, plain, sameBook } from './text.ts'
 
-// The parts of the catalog answers used here.
 interface FantlabMatch {
   work_id: number
   rusname?: string
@@ -49,8 +48,6 @@ async function get<T>(url: string, signal?: AbortSignal): Promise<T> {
   return res.json()
 }
 
-// FantLab dislikes frequent requests: it refuses them in a way the browser sees as a network failure.
-// So requests go one at a time with a pause, and a failed one is retried once.
 let queue: Promise<unknown> = Promise.resolve()
 function fl<T>(path: string, signal?: AbortSignal): Promise<T> {
   const job = queue.then(async () => {
@@ -67,11 +64,9 @@ function fl<T>(path: string, signal?: AbortSignal): Promise<T> {
   return job
 }
 
-// Articles, reviews and single poems do not belong on a shelf.
 const BOOK_KINDS = /роман|повест|сборник|цикл|документальн|монограф|антолог|пьес|поэм|сказк|эпопе|комикс|манга|энциклопед|учебн/i
 
 async function fantlab(q: string, signal: AbortSignal, push: (found: FoundBook[]) => void) {
-  // For an author-only query the first pages are filled with articles about the author; the books come later.
   const pages = ({ 1: 3, 2: 2 } as Record<number, number>)[q.split(/\s+/).length] ?? 1
   const all: FantlabMatch[] = []
   for (let page = 1; page <= pages; page++) {
@@ -168,7 +163,6 @@ const wordsOf = (s: string) => norm(s).split(' ').filter((w) => w.length > 2)
 
 type Named = Pick<BookData, 'title' | 'author'>
 
-/** Share of the query words found in the title and author, from 0 to 1. */
 function matchShare(book: Named, q: string) {
   const words = wordsOf(q)
   if (!words.length) return 1
@@ -176,23 +170,17 @@ function matchShare(book: Named, q: string) {
   return words.filter((w) => text.includes(stem(w))).length / words.length
 }
 
-/**
- * Catalogs often return unrelated books. Keep those matching two thirds of the query words.
- * A title fully named in the query is kept too: the author may be spelled in another alphabet there.
- */
 export function relevant(book: Named, q: string) {
   if (matchShare(book, q) >= 0.66) return true
   const title = wordsOf(book.title)
   return title.length > 0 && title.every((w) => norm(q).includes(stem(w)))
 }
 
-/** Better matches first, then books with a cover, then books with an author. Otherwise catalog order stays. */
 export function rank<T extends Named & Pick<BookData, 'cover'>>(books: T[], q: string) {
   const score = (b: T) => matchShare(b, q) * 100 + (b.cover ? 2 : 0) + (b.author ? 1 : 0)
   return books.map((b) => [score(b), b] as const).sort((a, b) => b[0] - a[0]).map(([, b]) => b)
 }
 
-/** The same book from several catalogs: fill the first match in with data from the others. */
 export function merge(lists: FoundBook[][]) {
   const out: FoundBook[] = []
   for (const b of lists.flat()) {
@@ -203,7 +191,6 @@ export function merge(lists: FoundBook[][]) {
   return out
 }
 
-/** Catalogs answer at different speeds, so results are passed on as they arrive. */
 export async function searchCatalogs(q: string, signal: AbortSignal, onUpdate: (found: FoundBook[]) => void) {
   const digits = q.replace(/[\s-]/g, '')
   const isbn = /^(\d{13}|\d{9}[\dXxХх])$/.test(digits) ? digits : ''
@@ -222,7 +209,6 @@ export async function searchCatalogs(q: string, signal: AbortSignal, onUpdate: (
   return { failed: failed > 1 }
 }
 
-/** Before a book goes on the shelf, fetch its description, genre and cover. */
 export async function details(found: FoundBook): Promise<BookData> {
   const { title, author, year, about, genre, cover } = found
   const book = { title, author, year, about, genre, cover }
@@ -233,7 +219,6 @@ export async function details(found: FoundBook): Promise<BookData> {
     book.about ||= plain(work.work_description)
     book.cover ||= flCover(bestEdition(work))
   } catch {
-    // The catalog did not answer: the book is added with what is already known.
   }
   return book
 }

@@ -47,18 +47,15 @@
   --text-8xl: 88px;
   --text-8xl--line-height: 0.86;
 
-  /* Page side padding, band heading column and top bar height. */
   --spacing-side: 48px;
   --spacing-label: 372px;
   --spacing-bar: 84px;
   --spacing-menu: calc(100vh - 130px);
 
-  /* Widths that depend on the window: book cover in the panel, text of a single book, the panel itself. */
   --container-cover: clamp(180px, (100vh - 330px) / 1.5, 380px);
   --container-about: min(660px, 40vw);
   --container-panel: min(960px, 64vw);
 
-  /* A side column as wide as its content, and the rest. */
   --grid-template-columns-aside: auto minmax(0, 1fr);
 
   --shadow-cover: 0 1px 2px #0003, 0 8px 18px #0002;
@@ -143,7 +140,6 @@
     @apply w-full rounded-lg border border-transparent bg-white/69 px-3 py-2.5 text-body transition-colors focus:border-ink focus:bg-white focus:outline-none;
   }
 
-  /* Sizes on a drawn cover follow the cover width. */
   .cover-text {
     gap: 1.5cqw;
     padding: 6cqw 7cqw;
@@ -151,7 +147,6 @@
     line-height: 1.1;
   }
 
-  /* --size is picked for the title length, smaller screens cap it. */
   .title-fit {
     font-size: min(var(--size), var(--title-max, 104px));
 
@@ -163,7 +158,6 @@
     }
   }
 
-  /* Cover height: --n visible bands share the screen, but covers never get too small or too large. */
   .band {
     --pad: 29px;
     --inset: 0px;

@@ -12,7 +12,7 @@ export const lang = ref<Lang>(LANGS.find((l) => l === saved()) ?? 'en')
 
 export function setLang(value: Lang) {
   lang.value = value
-  try { localStorage.setItem(KEY, value) } catch { /* private window: the choice lasts until it is closed */ }
+  try { localStorage.setItem(KEY, value) } catch {}
 }
 
 const en = {
@@ -77,13 +77,11 @@ type Messages = typeof en
 export type MessageKey = keyof Messages
 type Args<K extends MessageKey> = Messages[K] extends (...args: infer A) => string ? A : []
 
-/** The text for a key in the current language. Keys and their arguments are checked by the compiler. */
 export function t<K extends MessageKey>(key: K, ...args: Args<K>): string {
   const m = messages[lang.value][key] as string | ((...args: Args<K>) => string)
   return typeof m === 'function' ? m(...args) : m
 }
 
-// Books always store the genre in Russian so the shelf does not depend on the UI language. Only the display is translated.
 export const GENRES_EN: Record<string, string> = {
   Фантастика: 'Science fiction', Фэнтези: 'Fantasy', Детективы: 'Crime', Ужасы: 'Horror', Проза: 'Fiction', Поэзия: 'Poetry',
   Детские: 'Children’s', Экономика: 'Economics', Политика: 'Politics', Философия: 'Philosophy', История: 'History',

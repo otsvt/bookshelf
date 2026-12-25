@@ -1,10 +1,8 @@
-// Catalogs know hundreds of genres. Here they are reduced to a short list.
 export const GENRES = [
   'Фантастика', 'Фэнтези', 'Детективы', 'Ужасы', 'Проза', 'Поэзия', 'Детские',
   'Экономика', 'Политика', 'Философия', 'История', 'Биографии', 'Психология', 'Наука', 'Нон-фикшн',
 ]
 
-// Order matters: the more specific rules come first.
 const RULES: [genre: string, pattern: RegExp][] = [
   ['Фэнтези', /фэнтези|fantasy/i],
   ['Фантастика', /фантастик|science fiction|sci-fi|киберпанк|антиутопи|dystopia/i],
@@ -24,7 +22,6 @@ const RULES: [genre: string, pattern: RegExp][] = [
 
 const match = (text: string) => RULES.find(([, re]) => re.test(text))?.[0]
 
-/** Google and Open Library: a list of categories. */
 export function genreFromCategories(categories: string[], title = '') {
   for (const c of categories) {
     if (/non-?fiction/i.test(c)) continue
@@ -40,7 +37,6 @@ const genreFromText = (text: string) =>
 
 const FACTUAL = /документальн|эссе|монограф|публицист|очерк|учебн|энциклопед/i
 
-/** The part of a FantLab work used to pick a genre. */
 export interface FantlabGenres {
   work_name?: string
   work_type?: string
@@ -50,7 +46,6 @@ export interface FantlabGenres {
   } | null
 }
 
-/** FantLab: genre by reader votes or, without votes, by the kind of work. */
 export function genreFromFantlab(work: FantlabGenres) {
   const votes = work.classificatory?.genre_group?.find((g) => g.genre_group_id === 1)?.genre ?? []
   for (const { label } of [...votes].sort((a, b) => b.percent - a.percent)) {

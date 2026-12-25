@@ -40,7 +40,6 @@ onBeforeUnmount(() => observer.disconnect())
 
 watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
   await nextTick()
-  // A new book goes first, so scroll back to the start of the band.
   if (now.length > before.length) row.value?.scrollTo({ left: 0, behavior: 'smooth' })
   measure()
   setTimeout(measure, 350)
@@ -80,7 +79,6 @@ watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
               <BookCover :book="b" />
             </button>
 
-            <!-- mt-auto keeps the button at the bottom, so it sits at the same height for every book -->
             <div
               v-if="reading" class="flex h-(--cover-h) flex-col pt-1"
               :class="single ? 'ml-3.5 w-about max-md:w-52' : 'w-46'"

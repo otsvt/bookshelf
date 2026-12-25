@@ -5,7 +5,6 @@ import { books, moveBook } from './shelf.ts'
 
 interface Drag {
   book: Book | null
-  /** The band under the cursor. */
   over: Status | ''
   flying: boolean
   x: number
@@ -15,8 +14,8 @@ interface Drag {
 
 export const drag = reactive<Drag>({ book: null, over: '', flying: false, x: 0, y: 0, width: 0 })
 
-const START = 6 // pixels moved before a press counts as a drag
-const EDGE = 90 // the page scrolls by itself this close to the screen edge
+const START = 6
+const EDGE = 90
 let ghost: HTMLElement | null = null
 export const setGhost = (el: Element | ComponentPublicInstance | null) => {
   ghost = el as HTMLElement | null
@@ -27,7 +26,6 @@ const bandAt = (x: number, y: number) =>
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function startDrag(e: PointerEvent, book: Book) {
-  // Touch scrolls the shelf; on phones the status is changed in the book panel.
   if (e.button !== 0 || e.pointerType === 'touch' || drag.book) return
   const from = { x: e.clientX, y: e.clientY }
   const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
@@ -68,7 +66,6 @@ export function startDrag(e: PointerEvent, book: Book) {
     cancelAnimationFrame(frame)
     document.documentElement.style.cursor = ''
     if (!active) return
-    // Releasing the mouse must not open the book panel.
     const swallow = (ev: Event) => { ev.stopPropagation(); ev.preventDefault() }
     addEventListener('click', swallow, { capture: true, once: true })
     setTimeout(() => removeEventListener('click', swallow, { capture: true }), 0)
@@ -92,10 +89,6 @@ export function startDrag(e: PointerEvent, book: Book) {
   addEventListener('keydown', key)
 }
 
-/**
- * Leaving elements fade out where they stood while their neighbours take the space.
- * Positions are saved before the re-render: once the first one leaves, the rest shift.
- */
 export function usePinned(selector: () => string) {
   const places = new Map<Element, [left: number, top: number]>()
   onBeforeUpdate(() => {
@@ -112,7 +105,6 @@ export function usePinned(selector: () => string) {
   }
 }
 
-/** The book flies to its new place instead of vanishing in mid-air. */
 async function land(id: string) {
   const target = document.querySelector(`[data-book="${CSS.escape(id)}"]`)
   if (!target || !ghost || calm()) return
@@ -124,6 +116,5 @@ async function land(id: string) {
   const flight = ghost.animate([{ rotate: '5deg' }, { rotate: '0deg', translate: `${dx}px ${dy}px`, scale: b.width / drag.width }], {
     duration: 240, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'forwards',
   })
-  // Animations can freeze in a background tab, so wait half a second at most.
   await Promise.race([flight.finished.catch(() => {}), new Promise((r) => setTimeout(r, 500))])
 }

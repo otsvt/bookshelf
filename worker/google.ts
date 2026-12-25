@@ -1,4 +1,3 @@
-// Google Books search. The key lives only here, on the server, and never reaches the browser.
 export interface GoogleBook {
   id: string
   title: string
@@ -15,7 +14,6 @@ export interface GoogleAnswer {
   error?: number | string
 }
 
-/** The part of the Google Books answer used here. */
 interface Volumes {
   items?: {
     id: string

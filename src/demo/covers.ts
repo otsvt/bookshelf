@@ -1,4 +1,3 @@
-// Illustrated covers from the mockup. Used only by the sample books.
 import type { Status } from '../types.ts'
 
 type N=number|string;

@@ -52,7 +52,6 @@ export function addBook(data: BookData, status: Status) {
   const book: Book = { id: crypto.randomUUID(), ...data, status, movedAt: now, updatedAt: now }
   books.value.push(book)
   guard(saveBooks([book]))
-  // Ask the browser not to evict the shelf when disk space runs low.
   navigator.storage?.persist?.()
   return book
 }
@@ -83,7 +82,6 @@ export function removeBook(id: string) {
   })
 }
 
-/** Adds new books; for known ones the more recently changed version wins. */
 export function mergeBooks(incoming: Book[]) {
   const fresh = incoming.filter((b) => {
     const mine = books.value.find((x) => x.id === b.id)

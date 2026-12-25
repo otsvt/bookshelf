@@ -3,7 +3,6 @@ import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { googleSearch } from './worker/google.ts'
 
-// In development /api/google is served by the same code as on Cloudflare.
 const localApi = (key?: string): Plugin => ({
   name: 'local-api',
   configureServer(server) {
@@ -21,6 +20,5 @@ const localApi = (key?: string): Plugin => ({
 
 export default defineConfig(({ mode }) => ({
   plugins: [vue(), tailwindcss(), localApi(loadEnv(mode, process.cwd(), '').GOOGLE_KEY)],
-  // Fixed port: the browser keeps a separate shelf per origin, so another port would show an empty one.
   server: { port: 5180, strictPort: true },
 }))

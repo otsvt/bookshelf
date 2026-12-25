@@ -102,7 +102,6 @@ function saveManual(data: BookData) {
         >
           <li v-for="b in found" :key="b.key" class="flex min-w-0 gap-4.5">
             <div class="w-24 flex-none"><BookCover :book="{ ...b, cover: b.thumb }" /></div>
-            <!-- mt-auto keeps the button level with the bottom of the cover, however long the title is -->
             <div class="flex min-w-0 flex-1 flex-col">
               <h3
                 class="line-clamp-2 pb-0.5 font-display text-2xl font-black wrap-anywhere"

@@ -2,7 +2,6 @@ import { shallowRef } from 'vue'
 import type { CoverBook } from '../types.ts'
 import { hash } from './text.ts'
 
-// Background, artwork and text for books without a cover: muted tones from the mockup.
 const TONES: [bg: string, art: string, ink: string][] = [
   ['#C46480', '#22121C', '#F8F0EA'], ['#393F70', '#C6AF5A', '#F6F2E8'], ['#357F78', '#122B2A', '#F3F0E6'],
   ['#BBA048', '#1C1C1C', '#1C1C1C'], ['#4B6CC2', '#1F2747', '#F6F2E8'], ['#C47849', '#3E2B58', '#2A1C3D'],
@@ -26,7 +25,6 @@ export function look(book: Omit<CoverBook, 'cover'>) {
   return { bg, art, ink, shape: (h >>> 5) % 5, svg: drawn?.svg, color: drawn?.color ?? bg }
 }
 
-/** Sizes the title by its longest word so it never runs over the edge. */
 export function fitTitle(title: string, { max, width, step = 0.45 }: { max: number; width: number; step?: number }) {
   const longest = Math.max(1, ...title.split(/[\s-]+/).map((w) => w.length))
   const bulk = title.length > 60 ? 0.6 : title.length > 36 ? 0.76 : 1

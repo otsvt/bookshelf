@@ -16,7 +16,7 @@ export function setLang(value: Lang) {
 }
 
 const en = {
-  appName: 'Bookshelf',
+  appName: 'Bookshelf', pageTitle: 'Bookshelf: personal reading tracker',
   now: 'Reading', want: 'Want to read', read: 'Finished',
   filters: 'Filters', allBooks: 'All books', genres: 'Genres', authors: 'Authors', resetFilter: (v: string) => `Clear: ${v}`,
   find: 'Search', findOnShelf: 'Search the shelf', titleOrAuthor: 'Title or author', closeSearch: 'Close search',
@@ -44,7 +44,7 @@ const en = {
 }
 
 const ru: typeof en = {
-  appName: 'Книжная полка',
+  appName: 'Книжная полка', pageTitle: 'Книжная полка: личный список чтения',
   now: 'Читаю', want: 'Хочу прочитать', read: 'Прочитал',
   filters: 'Фильтры', allBooks: 'Все книги', genres: 'Жанры', authors: 'Авторы', resetFilter: (v: string) => `Сбросить: ${v}`,
   find: 'Найти', findOnShelf: 'Найти на полке', titleOrAuthor: 'Название или автор', closeSearch: 'Закрыть поиск',
@@ -92,6 +92,6 @@ export const genreName = (g: string) => (lang.value === 'en' && GENRES_EN[g]) ||
 if (typeof document !== 'undefined') {
   watchEffect(() => {
     document.documentElement.lang = lang.value
-    document.title = t('appName')
+    document.title = t('pageTitle')
   })
 }

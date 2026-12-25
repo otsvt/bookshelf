@@ -1,0 +1,39 @@
+// Поиск в Google Books. Ключ живёт только здесь, на сервере, и в браузер не попадает.
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': data.items?.length ? 'public, max-age=86400' : 'no-store',
+    },
+  })
+
+export async function googleSearch(request, key) {
+  const site = request.headers.get('sec-fetch-site')
+  if (site && site !== 'same-origin') return json({ items: [] }, 403)
+
+  const q = new URL(request.url).searchParams.get('q')?.trim().slice(0, 200)
+  if (!key || !q) return json({ items: [], disabled: !key })
+
+  const url = new URL('https://www.googleapis.com/books/v1/volumes')
+  url.search = new URLSearchParams({ q, maxResults: '12', printType: 'books', key })
+
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) })
+    if (!res.ok) return json({ items: [], error: res.status }, 502)
+    const data = await res.json()
+    return json({
+      items: (data.items ?? []).map(({ id, volumeInfo: v }) => ({
+        id,
+        title: v.title,
+        authors: v.authors ?? [],
+        year: v.publishedDate?.slice(0, 4) ?? '',
+        about: v.description ?? '',
+        categories: v.categories ?? [],
+        cover: v.imageLinks?.thumbnail ?? '',
+      })),
+    })
+  } catch {
+    return json({ items: [], error: 'network' }, 502)
+  }
+}

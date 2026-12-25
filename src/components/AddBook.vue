@@ -7,6 +7,7 @@ import StatusSwitch from './StatusSwitch.vue'
 import { details, searchCatalogs } from '../lib/search.js'
 import { t } from '../lib/i18n.js'
 import { addBook, findSame, notify } from '../lib/shelf.js'
+import { langOf } from '../lib/text.js'
 
 const props = defineProps({ start: { type: String, default: '' } })
 const emit = defineEmits(['close'])
@@ -85,7 +86,7 @@ function saveManual(data) {
           <li v-for="b in found" :key="b.key">
             <div class="mini"><BookCover :book="{ ...b, cover: b.thumb }" /></div>
             <div class="text">
-              <h3 :title="b.title">{{ b.title }}</h3>
+              <h3 :lang="langOf(b)" :title="b.title">{{ b.title }}</h3>
               <p>{{ b.author }}<template v-if="b.year">, {{ b.year }}</template></p>
               <button class="outline" :disabled="adding.has(b.key) || !!findSame(b)" @click="add(b)">
                 <AppIcon :name="findSame(b) ? 'check' : 'plus'" />

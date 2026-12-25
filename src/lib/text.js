@@ -40,3 +40,9 @@ export function hash(s) {
   for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0
   return h
 }
+
+/**
+ * Без пометки языка шрифт заголовков рисует кириллицу болгарскими формами букв.
+ * Помечаем сами книги, а не страницу: интерфейс может быть на английском.
+ */
+export const langOf = (book) => (/[а-яё]/i.test(`${book.title}${book.author}`) ? 'ru' : null)

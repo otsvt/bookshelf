@@ -7,6 +7,7 @@ import StatusSwitch from './StatusSwitch.vue'
 import { fitTitle } from '../lib/look.js'
 import { genreName, t } from '../lib/i18n.js'
 import { moveBook, removeBook, updateBook } from '../lib/shelf.js'
+import { langOf } from '../lib/text.js'
 
 const props = defineProps({ book: { type: Object, required: true } })
 const emit = defineEmits(['close'])
@@ -32,7 +33,7 @@ function remove() {
         <div class="cover-box"><BookCover :book="book" /></div>
         <div>
           <p class="by">{{ book.author }}</p>
-          <h2 :style="{ '--size': `${fitTitle(book.title, { max: 104, width: 390 })}px` }">{{ book.title }}</h2>
+          <h2 :lang="langOf(book)" :style="{ '--size': `${fitTitle(book.title, { max: 104, width: 390 })}px` }">{{ book.title }}</h2>
           <p v-if="facts" class="facts">{{ facts }}</p>
           <p class="about">{{ book.about }}</p>
         </div>

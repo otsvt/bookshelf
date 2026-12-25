@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { fitTitle, look } from '../lib/look.js'
+import { langOf } from '../lib/text.js'
 
 const props = defineProps({ book: { type: Object, required: true } })
 const broken = ref(false)
@@ -11,7 +12,7 @@ const size = computed(() => fitTitle(props.book.title, { max: 21, width: 86 }))
 </script>
 
 <template>
-  <div class="cover" :style="{ background: view.bg, color: view.ink }">
+  <div class="cover" :lang="langOf(book)" :style="{ background: view.bg, color: view.ink }">
     <img
       v-if="book.cover && !broken" :src="book.cover" alt="" draggable="false"
       referrerpolicy="no-referrer" @error="broken = true"

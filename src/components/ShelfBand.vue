@@ -6,6 +6,7 @@ import { drag, startDrag, usePinned } from '../lib/drag.js'
 import { fitTitle } from '../lib/look.js'
 import { t } from '../lib/i18n.js'
 import { moveBook } from '../lib/shelf.js'
+import { langOf } from '../lib/text.js'
 
 const props = defineProps({ band: { type: Object, required: true } })
 defineEmits(['open'])
@@ -53,7 +54,7 @@ watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
               <BookCover :book="b" />
             </button>
             <div v-if="reading" class="info">
-              <h3 :title="b.title" :style="{ fontSize: `${fitTitle(b.title, single ? { max: 58, width: 620 } : { max: 40, width: 182 })}px` }">{{ b.title }}</h3>
+              <h3 :lang="langOf(b)" :title="b.title" :style="{ fontSize: `${fitTitle(b.title, single ? { max: 58, width: 620 } : { max: 40, width: 182 })}px` }">{{ b.title }}</h3>
               <p class="by">{{ b.author }}</p>
               <p v-if="single && b.about" class="about">{{ b.about }}</p>
               <button class="outline done" @click="moveBook(b.id, 'read', { undo: true })"><AppIcon name="check" />{{ t('done') }}</button>

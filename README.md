@@ -26,5 +26,6 @@ Books live in three bands: Reading, Want to read and Finished. The same shelf ca
 - Vue 3
 - JavaScript
 - Vite
+- Tailwind CSS
 - IndexedDB
 - Cloudflare Workers

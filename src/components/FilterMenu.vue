@@ -1,15 +1,16 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import type { FilterItem } from '../types.ts'
 import AppIcon from './AppIcon.vue'
-import { t } from '../lib/i18n.js'
+import { t } from '../lib/i18n.ts'
 
-const props = defineProps({ label: String, items: Array, selected: String, selectedName: String })
-const emit = defineEmits(['pick', 'open'])
+const props = defineProps<{ label: string; items: FilterItem[]; selected: string; selectedName?: string }>()
+const emit = defineEmits<{ pick: [value: string]; open: [isOpen: boolean] }>()
 const isOpen = ref(false)
-const root = ref(null)
+const root = ref<HTMLElement | null>(null)
 const columns = computed(() => Math.min(3, Math.ceil(props.items.length / 6)))
 
-function set(value) {
+function set(value: boolean) {
   isOpen.value = value
   emit('open', value)
 }
@@ -17,15 +18,17 @@ function toggle() {
   if (props.selected) emit('pick', '')
   else set(!isOpen.value)
 }
-function pick(value) {
+function pick(value: string) {
   set(false)
   emit('pick', value)
 }
-const outside = (e) => isOpen.value && !root.value.contains(e.target) && set(false)
-const esc = (e) => {
+const outside = (e: Event) => {
+  if (isOpen.value && !root.value?.contains(e.target as Node)) set(false)
+}
+const esc = (e: KeyboardEvent) => {
   if (e.key !== 'Escape' || !isOpen.value) return
   set(false)
-  root.value.querySelector('button').focus()
+  root.value?.querySelector('button')?.focus()
 }
 onMounted(() => { addEventListener('pointerdown', outside); addEventListener('keydown', esc) })
 onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEventListener('keydown', esc) })

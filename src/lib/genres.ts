@@ -5,7 +5,7 @@ export const GENRES = [
 ]
 
 // Order matters: the more specific rules come first.
-const RULES = [
+const RULES: [genre: string, pattern: RegExp][] = [
   ['Фэнтези', /фэнтези|fantasy/i],
   ['Фантастика', /фантастик|science fiction|sci-fi|киберпанк|антиутопи|dystopia/i],
   ['Ужасы', /хоррор|ужас|мистик|horror/i],
@@ -22,10 +22,10 @@ const RULES = [
   ['Наука', /наук|физик|биолог|математик|science|physics|biology|mathematics|computers/i],
 ]
 
-const match = (text) => RULES.find(([, re]) => re.test(text))?.[0]
+const match = (text: string) => RULES.find(([, re]) => re.test(text))?.[0]
 
 /** Google and Open Library: a list of categories. */
-export function genreFromCategories(categories, title = '') {
+export function genreFromCategories(categories: string[], title = '') {
   for (const c of categories) {
     if (/non-?fiction/i.test(c)) continue
     const g = match(c)
@@ -34,14 +34,24 @@ export function genreFromCategories(categories, title = '') {
   return categories.length ? genreFromText(title) || 'Нон-фикшн' : genreFromText(title)
 }
 
-const genreFromText = (text) =>
+const genreFromText = (text: string) =>
   RULES.filter(([g]) => ['Экономика', 'Политика', 'Философия', 'Психология'].includes(g))
     .find(([, re]) => re.test(text))?.[0] ?? ''
 
 const FACTUAL = /документальн|эссе|монограф|публицист|очерк|учебн|энциклопед/i
 
+/** The part of a FantLab work used to pick a genre. */
+export interface FantlabGenres {
+  work_name?: string
+  work_type?: string
+  work_description?: string | null
+  classificatory?: {
+    genre_group?: { genre_group_id: number; genre?: { label: string; percent: number }[] }[]
+  } | null
+}
+
 /** FantLab: genre by reader votes or, without votes, by the kind of work. */
-export function genreFromFantlab(work) {
+export function genreFromFantlab(work: FantlabGenres) {
   const votes = work.classificatory?.genre_group?.find((g) => g.genre_group_id === 1)?.genre ?? []
   for (const { label } of [...votes].sort((a, b) => b.percent - a.percent)) {
     const g = match(label)

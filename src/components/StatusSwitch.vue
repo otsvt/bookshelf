@@ -1,8 +1,10 @@
-<script setup>
+<script setup lang="ts">
+import type { Status } from '../types.ts'
 import AppIcon from './AppIcon.vue'
-import { t } from '../lib/i18n.js'
-import { STATUSES } from '../lib/shelf.js'
-const model = defineModel({ type: String })
+import { t } from '../lib/i18n.ts'
+import { STATUSES } from '../lib/shelf.ts'
+
+const model = defineModel<Status>({ required: true })
 </script>
 
 <template>

@@ -1,34 +1,38 @@
 import { computed, reactive, ref } from 'vue'
-import { deleteBooks, loadBooks, onOutsideChange, saveBooks } from './storage.js'
-import { authorsOf, norm, sameBook, splitName } from './text.js'
-import { GENRES } from './genres.js'
-import { genreName, t } from './i18n.js'
+import type { Band, Book, BookData, FilterItem, Status } from '../types.ts'
+import { deleteBooks, loadBooks, onOutsideChange, saveBooks } from './storage.ts'
+import { authorsOf, norm, sameBook, splitName } from './text.ts'
+import { GENRES } from './genres.ts'
+import type { IconName } from './icons.ts'
+import { genreName, t } from './i18n.ts'
 
-export const STATUSES = [
+export const STATUSES: { id: Status; icon: IconName }[] = [
   { id: 'now', icon: 'book' },
   { id: 'want', icon: 'mark' },
   { id: 'read', icon: 'check' },
 ]
 
-export const books = ref([])
+export const books = ref<Book[]>([])
 export const ready = ref(false)
 export const filter = reactive({ genre: '', author: '', query: '' })
-export const toast = ref(null)
+export const toast = ref<{ text: string; undo?: () => void; key: number } | null>(null)
 
-let timer
-export function notify(text, undo) {
+let timer: ReturnType<typeof setTimeout> | undefined
+export function notify(text: string, undo?: () => void) {
   clearTimeout(timer)
   toast.value = { text, undo, key: Date.now() }
   timer = setTimeout(() => (toast.value = null), undo ? 7000 : 4000)
 }
 
-const guard = (promise) =>
+const guard = (promise: Promise<unknown>) =>
   promise.catch((e) => {
     console.error(e)
     notify(t('saveFailed'))
   })
 
-const refresh = async () => (books.value = await loadBooks())
+const refresh = async () => {
+  books.value = await loadBooks()
+}
 
 export async function start() {
   try {
@@ -41,11 +45,11 @@ export async function start() {
   ready.value = true
 }
 
-export const findSame = (b) => books.value.find((x) => sameBook(x, b))
+export const findSame = (b: Pick<BookData, 'title' | 'author'>) => books.value.find((x) => sameBook(x, b))
 
-export function addBook(data, status) {
+export function addBook(data: BookData, status: Status) {
   const now = Date.now()
-  const book = { id: crypto.randomUUID(), ...data, status, movedAt: now, updatedAt: now }
+  const book: Book = { id: crypto.randomUUID(), ...data, status, movedAt: now, updatedAt: now }
   books.value.push(book)
   guard(saveBooks([book]))
   // Ask the browser not to evict the shelf when disk space runs low.
@@ -53,14 +57,14 @@ export function addBook(data, status) {
   return book
 }
 
-export function updateBook(id, patch) {
+export function updateBook(id: string, patch: Partial<Book>) {
   const book = books.value.find((b) => b.id === id)
   if (!book) return
   Object.assign(book, patch, { updatedAt: Date.now() })
   guard(saveBooks([book]))
 }
 
-export function moveBook(id, status, { undo = false } = {}) {
+export function moveBook(id: string, status: Status, { undo = false } = {}) {
   const book = books.value.find((b) => b.id === id)
   if (!book || book.status === status) return
   const before = { status: book.status, movedAt: book.movedAt }
@@ -68,7 +72,7 @@ export function moveBook(id, status, { undo = false } = {}) {
   if (undo) notify(t('moved', book.title, t(status)), () => updateBook(id, before))
 }
 
-export function removeBook(id) {
+export function removeBook(id: string) {
   const book = books.value.find((b) => b.id === id)
   if (!book) return
   books.value = books.value.filter((b) => b.id !== id)
@@ -80,7 +84,7 @@ export function removeBook(id) {
 }
 
 /** Adds new books; for known ones the more recently changed version wins. */
-export function mergeBooks(incoming) {
+export function mergeBooks(incoming: Book[]) {
   const fresh = incoming.filter((b) => {
     const mine = books.value.find((x) => x.id === b.id)
     return mine ? b.updatedAt > mine.updatedAt : !findSame(b)
@@ -94,7 +98,7 @@ export function mergeBooks(incoming) {
 export const hasDemo = computed(() => books.value.some((b) => b.demo))
 
 export async function addDemo() {
-  const { demoBooks } = await import('../demo/index.js')
+  const { demoBooks } = await import('../demo/index.ts')
   mergeBooks(demoBooks())
 }
 
@@ -104,20 +108,20 @@ export function removeDemo() {
   guard(deleteBooks(ids))
 }
 
-const tally = (values) => {
-  const m = new Map()
+const tally = (values: string[]) => {
+  const m = new Map<string, number>()
   for (const v of values) m.set(v, (m.get(v) ?? 0) + 1)
   return m
 }
 
-export const genres = computed(() => {
+export const genres = computed<FilterItem[]>(() => {
   const m = tally(books.value.map((b) => b.genre).filter(Boolean))
-  const order = (g) => (GENRES.indexOf(g) + 1 || 99)
+  const order = (g: string) => (GENRES.indexOf(g) + 1 || 99)
   return [...m].map(([value, count]) => ({ value, count, strong: genreName(value), soft: '' }))
     .sort((a, b) => order(a.value) - order(b.value))
 })
 
-export const authors = computed(() => {
+export const authors = computed<FilterItem[]>(() => {
   const m = tally(books.value.flatMap(authorsOf))
   return [...m]
     .map(([value, count]) => {
@@ -143,9 +147,9 @@ export const visible = computed(() => {
   })
 })
 
-export const bands = computed(() =>
+export const bands = computed<Band[]>(() =>
   STATUSES.map((s) => ({
-    ...s,
+    id: s.id,
     books: visible.value.filter((b) => b.status === s.id).sort((a, b) => b.movedAt - a.movedAt),
   })),
 )

@@ -1,22 +1,23 @@
-<script setup>
+<script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { Band } from '../types.ts'
 import AppIcon from './AppIcon.vue'
 import BookCover from './BookCover.vue'
-import { drag, startDrag, usePinned } from '../lib/drag.js'
-import { fitTitle } from '../lib/look.js'
-import { t } from '../lib/i18n.js'
-import { moveBook } from '../lib/shelf.js'
-import { langOf } from '../lib/text.js'
+import { drag, startDrag, usePinned } from '../lib/drag.ts'
+import { fitTitle } from '../lib/look.ts'
+import { t } from '../lib/i18n.ts'
+import { moveBook } from '../lib/shelf.ts'
+import { langOf } from '../lib/text.ts'
 
 const BACKGROUNDS = { now: 'bg-band-now', want: 'bg-band-want', read: 'bg-band-read' }
 const ARROW =
   'absolute inset-y-0 my-auto grid size-12 place-items-center rounded-full bg-white shadow-arrow transition-colors hover:bg-mist max-md:hidden'
 
-const props = defineProps({ band: { type: Object, required: true } })
-defineEmits(['open'])
+const props = defineProps<{ band: Band }>()
+defineEmits<{ open: [id: string] }>()
 const pinLeaving = usePinned(() => `[data-band="${props.band.id}"] [data-item]`)
 
-const row = ref(null)
+const row = ref<HTMLElement | null>(null)
 const back = ref(false)
 const forth = ref(false)
 const isTarget = computed(() => drag.over === props.band.id && drag.book?.status !== props.band.id)
@@ -29,9 +30,12 @@ function measure() {
   back.value = el.scrollLeft > 8
   forth.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 8
 }
-const page = (dir) => row.value.scrollBy({ left: dir * row.value.clientWidth * 0.8, behavior: 'smooth' })
+const page = (dir: 1 | -1) => {
+  const el = row.value
+  el?.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' })
+}
 const observer = new ResizeObserver(measure)
-onMounted(() => { observer.observe(row.value); measure() })
+onMounted(() => { observer.observe(row.value!); measure() })
 onBeforeUnmount(() => observer.disconnect())
 
 watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
@@ -70,7 +74,7 @@ watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
             <button
               class="h-(--cover-h) w-(--cover-w) cursor-grab rounded-xs transition-all duration-200"
               :class="drag.book?.id === b.id ? 'opacity-25' : 'hover:-translate-y-1'"
-              :data-book="b.id" :aria-label="`${b.title}, ${b.author}`" :title="reading ? null : b.title"
+              :data-book="b.id" :aria-label="`${b.title}, ${b.author}`" :title="reading ? undefined : b.title"
               @pointerdown="startDrag($event, b)" @click="$emit('open', b.id)"
             >
               <BookCover :book="b" />

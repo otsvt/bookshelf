@@ -1,22 +1,22 @@
-<script setup>
+<script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
 import FilterMenu from './FilterMenu.vue'
-import { authors, books, filter, genres, hasDemo, isFiltered, removeDemo, resetFilter } from '../lib/shelf.js'
-import { genreName, lang, LANGS, setLang, t } from '../lib/i18n.js'
-import { loadFromFile, saveToFile } from '../lib/backup.js'
+import { authors, books, filter, genres, hasDemo, isFiltered, removeDemo, resetFilter } from '../lib/shelf.ts'
+import { genreName, lang, LANGS, setLang, t } from '../lib/i18n.ts'
+import { loadFromFile, saveToFile } from '../lib/backup.ts'
 
-const emit = defineEmits(['add', 'veil'])
+const emit = defineEmits<{ add: []; veil: [isShown: boolean] }>()
 const searching = ref(false)
 const more = ref(false)
-const moreRoot = ref(null)
-const picker = ref(null)
+const moreRoot = ref<HTMLElement | null>(null)
+const picker = ref<HTMLInputElement | null>(null)
 
 function closeSearch() {
   filter.query = ''
   searching.value = false
 }
-function pick(kind, value) {
+function pick(kind: 'genre' | 'author', value: string) {
   resetFilter()
   searching.value = false
   filter[kind] = value
@@ -26,17 +26,22 @@ function all() {
   resetFilter()
   searching.value = false
 }
-function fromFile(e) {
-  const [file] = e.target.files
+function fromFile(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
   if (file) loadFromFile(file)
-  e.target.value = ''
+  input.value = ''
 }
-function run(action) {
+function run(action: () => void) {
   more.value = false
   action()
 }
-const outside = (e) => !moreRoot.value?.contains(e.target) && (more.value = false)
-const esc = (e) => e.key === 'Escape' && (more.value = false)
+const outside = (e: Event) => {
+  if (!moreRoot.value?.contains(e.target as Node)) more.value = false
+}
+const esc = (e: KeyboardEvent) => {
+  if (e.key === 'Escape') more.value = false
+}
 onMounted(() => { addEventListener('pointerdown', outside); addEventListener('keydown', esc) })
 onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEventListener('keydown', esc) })
 </script>
@@ -109,7 +114,7 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
             class="absolute top-full right-0 z-5 mt-2.5 w-75 rounded-xl bg-white p-2 text-base shadow-menu"
           >
             <button class="menu-item" :disabled="!books.length" @click="run(saveToFile)"><AppIcon name="save" />{{ t('saveFile') }}</button>
-            <button class="menu-item" @click="run(() => picker.click())"><AppIcon name="load" />{{ t('loadFile') }}</button>
+            <button class="menu-item" @click="run(() => picker?.click())"><AppIcon name="load" />{{ t('loadFile') }}</button>
             <button v-if="hasDemo" class="menu-item" @click="run(removeDemo)"><AppIcon name="trash" />{{ t('removeDemo') }}</button>
             <p class="mt-1.5 border-t border-ink/10 p-3 text-sm font-normal opacity-75">{{ t('storageNote') }}</p>
           </div>

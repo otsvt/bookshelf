@@ -1,16 +1,16 @@
-<script setup>
+<script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { t } from '../lib/i18n.js'
+import { t } from '../lib/i18n.ts'
 
-defineProps({ label: String, tint: { type: String, default: '#22302F' } })
-const emit = defineEmits(['close'])
-const box = ref(null)
+const { tint = '#22302F' } = defineProps<{ label: string; tint?: string }>()
+const emit = defineEmits<{ close: [] }>()
+const box = ref<HTMLElement | null>(null)
 const before = document.activeElement
-const key = (e) => {
+const key = (e: KeyboardEvent) => {
   if (e.key === 'Escape') emit('close')
-  if (e.key !== 'Tab') return
-  const all = [...box.value.querySelectorAll('button:not(:disabled), input:not([hidden]), select, textarea, a[href]')]
+  if (e.key !== 'Tab' || !box.value) return
+  const all = [...box.value.querySelectorAll<HTMLElement>('button:not(:disabled), input:not([hidden]), select, textarea, a[href]')]
   const edge = e.shiftKey ? all[0] : all.at(-1)
   if (document.activeElement === edge || !box.value.contains(document.activeElement)) {
     e.preventDefault()
@@ -19,11 +19,11 @@ const key = (e) => {
 }
 onMounted(() => {
   addEventListener('keydown', key)
-  if (!box.value.contains(document.activeElement)) box.value.focus({ preventScroll: true })
+  if (!box.value?.contains(document.activeElement)) box.value?.focus({ preventScroll: true })
 })
 onBeforeUnmount(() => {
   removeEventListener('keydown', key)
-  before?.focus?.({ preventScroll: true })
+  if (before instanceof HTMLElement) before.focus({ preventScroll: true })
 })
 </script>
 

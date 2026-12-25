@@ -1,15 +1,16 @@
 import { ref, watchEffect } from 'vue'
-import { plural } from './text.js'
+import { plural } from './text.ts'
 
 const KEY = 'bookshelf-lang'
 const saved = () => {
   try { return localStorage.getItem(KEY) } catch { return null }
 }
 
-export const LANGS = ['en', 'ru']
-export const lang = ref(LANGS.includes(saved()) ? saved() : 'en')
+export const LANGS = ['en', 'ru'] as const
+export type Lang = (typeof LANGS)[number]
+export const lang = ref<Lang>(LANGS.find((l) => l === saved()) ?? 'en')
 
-export function setLang(value) {
+export function setLang(value: Lang) {
   lang.value = value
   try { localStorage.setItem(KEY, value) } catch { /* private window: the choice lasts until it is closed */ }
 }
@@ -17,14 +18,14 @@ export function setLang(value) {
 const en = {
   appName: 'Bookshelf',
   now: 'Reading', want: 'Want to read', read: 'Finished',
-  filters: 'Filters', allBooks: 'All books', genres: 'Genres', authors: 'Authors', resetFilter: (v) => `Clear: ${v}`,
+  filters: 'Filters', allBooks: 'All books', genres: 'Genres', authors: 'Authors', resetFilter: (v: string) => `Clear: ${v}`,
   find: 'Search', findOnShelf: 'Search the shelf', titleOrAuthor: 'Title or author', closeSearch: 'Close search',
   addBook: 'Add a book', more: 'More', language: 'Language',
   saveFile: 'Save shelf to a file', loadFile: 'Load from a file', removeDemo: 'Remove sample books',
   storageNote: 'Your books are stored only in this browser. Use a file for backups or to move to another computer.',
   emptyTitle: 'Your shelf is empty', emptyText: 'Find a book by title or author. The cover, description and genre fill in by themselves.',
   addFirst: 'Add your first book', showDemo: 'See an example',
-  notOnShelf: 'Not on your shelf', searchCatalogs: (q) => `Search catalogs for “${q}”`,
+  notOnShelf: 'Not on your shelf', searchCatalogs: (q: string) => `Search catalogs for “${q}”`,
   undo: 'Undo', close: 'Close', back: 'Back', forward: 'Forward', shelf: 'Shelf',
   done: 'Finished', remove: 'Remove from shelf', edit: 'Edit', editBook: 'Edit book', save: 'Save', cancel: 'Cancel',
   newBook: 'New book', putOnShelf: 'Put on shelf', fillMyself: 'Fill in myself',
@@ -36,23 +37,23 @@ const en = {
   badImage: 'This image couldn’t be opened. Try a JPG, PNG or WebP.',
   needTitle: 'Enter a title so you can find the book later.', badLink: 'The cover link must start with https://',
   alreadyThere: 'This book is already on your shelf',
-  moved: (title, status) => `“${title}” is now in “${status}”`, removed: (title) => `“${title}” removed from your shelf`,
+  moved: (title: string, status: string) => `“${title}” is now in “${status}”`, removed: (title: string) => `“${title}” removed from your shelf`,
   saveFailed: 'Couldn’t save: the browser isn’t allowing it', noStorage: 'The browser isn’t allowing storage. Is this a private window?',
-  loaded: (n) => `Loaded ${n} ${n === 1 ? 'book' : 'books'} from the file`, loadedNone: 'All books from the file are already on your shelf',
+  loaded: (n: number) => `Loaded ${n} ${n === 1 ? 'book' : 'books'} from the file`, loadedNone: 'All books from the file are already on your shelf',
   badFile: 'This isn’t a shelf file: no books found in it',
 }
 
-const ru = {
+const ru: typeof en = {
   appName: 'Книжная полка',
   now: 'Читаю', want: 'Хочу прочитать', read: 'Прочитал',
-  filters: 'Фильтры', allBooks: 'Все книги', genres: 'Жанры', authors: 'Авторы', resetFilter: (v) => `Сбросить: ${v}`,
+  filters: 'Фильтры', allBooks: 'Все книги', genres: 'Жанры', authors: 'Авторы', resetFilter: (v: string) => `Сбросить: ${v}`,
   find: 'Найти', findOnShelf: 'Найти на полке', titleOrAuthor: 'Название или автор', closeSearch: 'Закрыть поиск',
   addBook: 'Добавить книгу', more: 'Ещё', language: 'Язык',
   saveFile: 'Сохранить полку в файл', loadFile: 'Загрузить из файла', removeDemo: 'Убрать примеры',
   storageNote: 'Книги хранятся только в этом браузере. Файл нужен для копии и переноса на другой компьютер.',
   emptyTitle: 'Полка пока пустая', emptyText: 'Найдите книгу по названию или автору. Обложка, описание и жанр подтянутся сами.',
   addFirst: 'Добавить первую книгу', showDemo: 'Посмотреть на примере',
-  notOnShelf: 'На полке такой нет', searchCatalogs: (q) => `Искать «${q}» в каталогах`,
+  notOnShelf: 'На полке такой нет', searchCatalogs: (q: string) => `Искать «${q}» в каталогах`,
   undo: 'Вернуть', close: 'Закрыть', back: 'Назад', forward: 'Дальше', shelf: 'Полка',
   done: 'Дочитал', remove: 'Убрать с полки', edit: 'Изменить', editBook: 'Изменить книгу', save: 'Сохранить', cancel: 'Отмена',
   newBook: 'Новая книга', putOnShelf: 'Поставить на полку', fillMyself: 'Заполнить самому',
@@ -64,26 +65,31 @@ const ru = {
   badImage: 'Эту картинку не получилось открыть. Подойдёт JPG, PNG или WebP.',
   needTitle: 'Без названия книгу потом не найти. Впишите его.', badLink: 'Ссылка на обложку должна начинаться с https://',
   alreadyThere: 'Такая книга уже стоит на полке',
-  moved: (title, status) => `«${title}» теперь в «${status}»`, removed: (title) => `«${title}» больше не на полке`,
+  moved: (title: string, status: string) => `«${title}» теперь в «${status}»`, removed: (title: string) => `«${title}» больше не на полке`,
   saveFailed: 'Не получилось сохранить: браузер не даёт записать данные', noStorage: 'Браузер не даёт хранить данные. Возможно, это приватное окно',
-  loaded: (n) => `Из файла: ${n} ${plural(n, 'книга', 'книги', 'книг')}`, loadedNone: 'Все книги из файла уже на полке',
+  loaded: (n: number) => `Из файла: ${n} ${plural(n, 'книга', 'книги', 'книг')}`, loadedNone: 'Все книги из файла уже на полке',
   badFile: 'Это не файл полки: книг в нём не нашлось',
 }
 
 export const messages = { en, ru }
 
-export function t(key, ...args) {
-  const m = messages[lang.value][key]
+type Messages = typeof en
+export type MessageKey = keyof Messages
+type Args<K extends MessageKey> = Messages[K] extends (...args: infer A) => string ? A : []
+
+/** The text for a key in the current language. Keys and their arguments are checked by the compiler. */
+export function t<K extends MessageKey>(key: K, ...args: Args<K>): string {
+  const m = messages[lang.value][key] as string | ((...args: Args<K>) => string)
   return typeof m === 'function' ? m(...args) : m
 }
 
 // Books always store the genre in Russian so the shelf does not depend on the UI language. Only the display is translated.
-export const GENRES_EN = {
+export const GENRES_EN: Record<string, string> = {
   Фантастика: 'Science fiction', Фэнтези: 'Fantasy', Детективы: 'Crime', Ужасы: 'Horror', Проза: 'Fiction', Поэзия: 'Poetry',
   Детские: 'Children’s', Экономика: 'Economics', Политика: 'Politics', Философия: 'Philosophy', История: 'History',
   Биографии: 'Biography', Психология: 'Psychology', Наука: 'Science', 'Нон-фикшн': 'Non-fiction',
 }
-export const genreName = (g) => (lang.value === 'en' && GENRES_EN[g]) || g
+export const genreName = (g: string) => (lang.value === 'en' && GENRES_EN[g]) || g
 
 if (typeof document !== 'undefined') {
   watchEffect(() => {

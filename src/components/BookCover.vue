@@ -1,11 +1,12 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { fitTitle, look } from '../lib/look.js'
-import { langOf } from '../lib/text.js'
+import type { CoverBook } from '../types.ts'
+import { fitTitle, look } from '../lib/look.ts'
+import { langOf } from '../lib/text.ts'
 
-const props = defineProps({ book: { type: Object, required: true } })
+const props = defineProps<{ book: CoverBook }>()
 const broken = ref(false)
-watch(() => props.book.cover, () => (broken.value = false))
+watch(() => props.book.cover, () => { broken.value = false })
 
 const view = computed(() => look(props.book))
 const size = computed(() => fitTitle(props.book.title, { max: 21, width: 86 }))

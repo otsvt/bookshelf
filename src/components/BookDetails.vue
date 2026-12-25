@@ -1,21 +1,22 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue'
+import type { Book, BookData } from '../types.ts'
 import AppIcon from './AppIcon.vue'
 import BookCover from './BookCover.vue'
 import BookForm from './BookForm.vue'
 import StatusSwitch from './StatusSwitch.vue'
-import { fitTitle } from '../lib/look.js'
-import { genreName, t } from '../lib/i18n.js'
-import { moveBook, removeBook, updateBook } from '../lib/shelf.js'
-import { langOf } from '../lib/text.js'
+import { fitTitle } from '../lib/look.ts'
+import { genreName, t } from '../lib/i18n.ts'
+import { moveBook, removeBook, updateBook } from '../lib/shelf.ts'
+import { langOf } from '../lib/text.ts'
 
-const props = defineProps({ book: { type: Object, required: true } })
-const emit = defineEmits(['close'])
+const props = defineProps<{ book: Book }>()
+const emit = defineEmits<{ close: [] }>()
 const editing = ref(false)
 const status = computed({ get: () => props.book.status, set: (s) => moveBook(props.book.id, s) })
 const facts = computed(() => [genreName(props.book.genre), props.book.year].filter(Boolean).join(', '))
 
-function save(patch) {
+function save(patch: BookData) {
   updateBook(props.book.id, patch)
   editing.value = false
 }

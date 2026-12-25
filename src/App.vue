@@ -1,5 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
+import type { Panel } from './types.ts'
 import AddBook from './components/AddBook.vue'
 import AppIcon from './components/AppIcon.vue'
 import BookCover from './components/BookCover.vue'
@@ -7,16 +8,19 @@ import BookDetails from './components/BookDetails.vue'
 import ShelfBand from './components/ShelfBand.vue'
 import SidePanel from './components/SidePanel.vue'
 import TopBar from './components/TopBar.vue'
-import { drag, setGhost, usePinned } from './lib/drag.js'
-import { t } from './lib/i18n.js'
-import { look } from './lib/look.js'
-import { addDemo, bands, books, filter, ready, start, toast, visible } from './lib/shelf.js'
+import { drag, setGhost, usePinned } from './lib/drag.ts'
+import { t } from './lib/i18n.ts'
+import { look } from './lib/look.ts'
+import { addDemo, bands, books, filter, ready, start, toast, visible } from './lib/shelf.ts'
 
 const HEADING = 'font-display text-8xl font-black wrap-anywhere max-md:text-5xl'
 
-const panel = ref(null) // { type: 'book', id } or { type: 'add', query }
+const panel = ref<Panel | null>(null)
 const veil = ref(false)
-const openBook = computed(() => panel.value?.type === 'book' && books.value.find((b) => b.id === panel.value.id))
+const openBook = computed(() => {
+  const p = panel.value
+  return p?.type === 'book' ? books.value.find((b) => b.id === p.id) : undefined
+})
 const panelOpen = computed(() => panel.value?.type === 'add' || !!openBook.value)
 
 // Empty bands are hidden, but while dragging they must be there to drop a book on.
@@ -24,7 +28,7 @@ const shown = computed(() => bands.value.filter((b) => b.books.length || (drag.b
 const filled = computed(() => bands.value.filter((b) => b.books.length).length)
 
 function undo() {
-  toast.value.undo()
+  toast.value?.undo?.()
   toast.value = null
 }
 async function add(query = '') {

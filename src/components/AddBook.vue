@@ -1,28 +1,30 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import type { BookData, FoundBook, Status } from '../types.ts'
 import AppIcon from './AppIcon.vue'
 import BookCover from './BookCover.vue'
 import BookForm from './BookForm.vue'
 import StatusSwitch from './StatusSwitch.vue'
-import { details, searchCatalogs } from '../lib/search.js'
-import { t } from '../lib/i18n.js'
-import { addBook, findSame, notify } from '../lib/shelf.js'
-import { langOf } from '../lib/text.js'
+import { details, searchCatalogs } from '../lib/search.ts'
+import { t } from '../lib/i18n.ts'
+import { addBook, findSame, notify } from '../lib/shelf.ts'
+import { langOf } from '../lib/text.ts'
 
-const props = defineProps({ start: { type: String, default: '' } })
-const emit = defineEmits(['close'])
-const query = ref(props.start)
-const status = ref('want')
-const found = ref([])
-const state = ref('idle') // idle | loading | done | failed
-const adding = reactive(new Set())
+const { start = '' } = defineProps<{ start?: string }>()
+const emit = defineEmits<{ close: [] }>()
+const query = ref(start)
+const status = ref<Status>('want')
+const found = ref<FoundBook[]>([])
+const state = ref<'idle' | 'loading' | 'done' | 'failed'>('idle')
+const adding = reactive(new Set<string>())
 const manual = ref(false)
-const input = ref(null)
+const input = ref<HTMLInputElement | null>(null)
 const message = computed(() => {
   if (state.value === 'failed') return t('catalogsDown')
   return state.value === 'done' && !found.value.length ? t('nothingFound') : ''
 })
-let request, timer
+let request: AbortController | undefined
+let timer: ReturnType<typeof setTimeout> | undefined
 
 function search() {
   clearTimeout(timer)
@@ -49,19 +51,19 @@ function search() {
 }
 watch(query, search)
 onMounted(() => {
-  input.value.focus({ preventScroll: true })
+  input.value?.focus({ preventScroll: true })
   if (query.value) search()
 })
 onBeforeUnmount(() => { clearTimeout(timer); request?.abort() })
 
-async function add(item) {
+async function add(item: FoundBook) {
   const to = status.value
   adding.add(item.key)
   const book = await details(item)
   adding.delete(item.key)
   if (!findSame(book)) addBook(book, to)
 }
-function saveManual(data) {
+function saveManual(data: BookData) {
   if (findSame(data)) return notify(t('alreadyThere'))
   addBook(data, status.value)
   notify(t('moved', data.title, t(status.value)))
@@ -111,7 +113,7 @@ function saveManual(data) {
               <p class="mt-1 line-clamp-2 text-base font-normal">{{ [b.author, b.year].filter(Boolean).join(', ') }}</p>
               <button class="btn-outline mt-auto" :disabled="adding.has(b.key) || !!findSame(b)" @click="add(b)">
                 <AppIcon :name="findSame(b) ? 'check' : 'plus'" />
-                {{ findSame(b) ? t(findSame(b).status) : adding.has(b.key) ? t('adding') : t('toShelf') }}
+                {{ findSame(b) ? t(findSame(b)!.status) : adding.has(b.key) ? t('adding') : t('toShelf') }}
               </button>
             </div>
           </li>

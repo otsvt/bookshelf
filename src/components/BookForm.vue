@@ -1,29 +1,31 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import type { Book, BookData } from '../types.ts'
 import AppIcon from './AppIcon.vue'
 import BookCover from './BookCover.vue'
-import { GENRES } from '../lib/genres.js'
-import { safeCover } from '../lib/backup.js'
-import { genreName, t } from '../lib/i18n.js'
-import { shrinkImage } from '../lib/image.js'
+import { GENRES } from '../lib/genres.ts'
+import { safeCover } from '../lib/backup.ts'
+import { genreName, t } from '../lib/i18n.ts'
+import { shrinkImage } from '../lib/image.ts'
 
-const props = defineProps({ heading: String, action: String, initial: { type: Object, default: () => ({}) } })
-const emit = defineEmits(['save', 'cancel'])
-const pick = ({ title = '', author = '', genre = '', year = '', about = '', cover = '' }) => ({ title, author, genre, year, about, cover })
-const form = reactive(pick(props.initial))
+const { initial = {} } = defineProps<{ heading: string; action: string; initial?: Partial<Book> }>()
+const emit = defineEmits<{ save: [data: BookData]; cancel: [] }>()
+const pick = ({ title = '', author = '', genre = '', year = '', about = '', cover = '' }: Partial<BookData>): BookData => ({ title, author, genre, year, about, cover })
+const form = reactive(pick(initial))
 const link = computed({
   get: () => (form.cover.startsWith('data:') ? '' : form.cover),
   set: (v) => (form.cover = v.trim()),
 })
-const preview = computed(() => ({ ...form, title: form.title || t('title'), cover: safeCover(form.cover), demo: props.initial.demo }))
+const preview = computed(() => ({ ...form, title: form.title || t('title'), cover: safeCover(form.cover), demo: initial.demo }))
 const error = ref('')
-const first = ref(null)
-const file = ref(null)
-onMounted(() => first.value.focus({ preventScroll: true }))
+const first = ref<HTMLInputElement | null>(null)
+const file = ref<HTMLInputElement | null>(null)
+onMounted(() => first.value?.focus({ preventScroll: true }))
 
-async function choose(e) {
-  const [f] = e.target.files
-  e.target.value = ''
+async function choose(e: Event) {
+  const picker = e.target as HTMLInputElement
+  const f = picker.files?.[0]
+  picker.value = ''
   if (!f) return
   try {
     form.cover = await shrinkImage(f)
@@ -35,7 +37,8 @@ async function choose(e) {
 function save() {
   if (!form.title.trim()) {
     error.value = t('needTitle')
-    return first.value.focus()
+    first.value?.focus()
+    return
   }
   if (form.cover && !safeCover(form.cover)) {
     error.value = t('badLink')
@@ -53,7 +56,7 @@ function save() {
       <h2 class="panel-title col-span-full">{{ heading }}</h2>
       <div class="flex w-55 flex-col items-start gap-3.5 max-lg:w-42 max-sm:w-32">
         <BookCover :book="preview" />
-        <button type="button" class="btn-outline max-sm:px-2.5" @click="file.click()">{{ t('pickImage') }}</button>
+        <button type="button" class="btn-outline max-sm:px-2.5" @click="file?.click()">{{ t('pickImage') }}</button>
         <button v-if="form.cover" type="button" class="text-base underline underline-offset-3" @click="form.cover = ''">{{ t('noImage') }}</button>
         <input ref="file" type="file" accept="image/*" hidden @change="choose" />
       </div>

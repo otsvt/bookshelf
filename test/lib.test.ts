@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { genreFromCategories, genreFromFantlab } from '../src/lib/genres.js'
-import { authorsOf, norm, plural, sameBook, splitName } from '../src/lib/text.js'
-import { merge, rank, relevant } from '../src/lib/search.js'
-import { GENRES } from '../src/lib/genres.js'
-import { GENRES_EN, messages } from '../src/lib/i18n.js'
-import { googleSearch } from '../worker/google.js'
+import { genreFromCategories, genreFromFantlab } from '../src/lib/genres.ts'
+import type { FoundBook } from '../src/types.ts'
+import { authorsOf, norm, plural, sameBook, splitName } from '../src/lib/text.ts'
+import { merge, rank, relevant } from '../src/lib/search.ts'
+import { GENRES } from '../src/lib/genres.ts'
+import { GENRES_EN, messages } from '../src/lib/i18n.ts'
+import { googleSearch } from '../worker/google.ts'
+
+const found = (title: string, author: string, cover: string): FoundBook =>
+  ({ key: title, title, author, cover, thumb: cover, year: '', about: '', genre: '' })
 
 test('surnames with particles', () => {
   assert.deepEqual(splitName('Урсула Ле Гуин'), { last: 'Ле Гуин', first: 'Урсула' })
@@ -19,7 +23,7 @@ test('book comparison ignores ё, case and punctuation', () => {
 })
 test('Russian plurals', () => assert.deepEqual([1, 3, 11, 25].map((n) => plural(n, 'а', 'б', 'в')), ['а', 'б', 'в', 'в']))
 test('genres are reduced to a short list', () => {
-  const votes = (label) => ({ classificatory: { genre_group: [{ genre_group_id: 1, genre: [{ label, percent: 1 }] }] } })
+  const votes = (label: string) => ({ classificatory: { genre_group: [{ genre_group_id: 1, genre: [{ label, percent: 1 }] }] } })
   assert.equal(genreFromFantlab(votes('Фантастика')), 'Фантастика')
   assert.equal(genreFromFantlab(votes('Реализм')), 'Проза')
   assert.equal(genreFromFantlab({ work_type: 'Сборник', classificatory: null }), 'Проза')
@@ -37,9 +41,9 @@ test('unrelated results are dropped and duplicates merged', () => {
   assert.ok(!relevant({ title: 'Уроки сельской экономики', author: 'К' }, 'Анатомия государства'))
   assert.ok(!relevant({ title: 'Русское государственное право', author: 'К' }, 'Анатомия государства'))
   assert.ok(relevant({ title: 'Заповедник', author: 'Sergei Dovlatov' }, 'Довлатов Заповедник'))
-  const [b, ...rest] = merge([[{ title: 'Зона', author: 'Д', cover: '' }], [{ title: 'зона', author: 'д', cover: 'x' }]])
+  const [b, ...rest] = merge([[found('Зона', 'Д', '')], [found('зона', 'д', 'x')]])
   assert.equal(rest.length, 0)
-  assert.equal(b.cover, 'x')
+  assert.equal(b?.cover, 'x')
 })
 test('better matches come first, then covers, then known authors', () => {
   const books = [
@@ -51,7 +55,7 @@ test('better matches come first, then covers, then known authors', () => {
   assert.deepEqual(rank(books, 'дорога к рабству'), [books[3], books[2], books[1], books[0]])
 })
 test('Google is silently off without a key, other sites are refused', async () => {
-  const ask = (h) => googleSearch(new Request('http://x/api/google?q=a', { headers: h }), '')
+  const ask = (h: Record<string, string>) => googleSearch(new Request('http://x/api/google?q=a', { headers: h }), '')
   assert.deepEqual(await (await ask({})).json(), { items: [], disabled: true })
   assert.equal((await ask({ 'sec-fetch-site': 'cross-site' })).status, 403)
 })

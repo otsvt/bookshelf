@@ -2,7 +2,7 @@
 
 Personal bookshelf with drag-and-drop reading lists, catalog search and illustrated covers.
 
-<!-- **Live Demo:** https:// -->
+[bookshelf.otsvt.workers.dev](https://bookshelf.otsvt.workers.dev)
 
 ![Bookshelf preview](public/preview.jpg)
 

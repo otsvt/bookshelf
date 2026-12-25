@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import FilterMenu from './FilterMenu.vue'
 import { authors, books, filter, genres, hasDemo, isFiltered, removeDemo, resetFilter } from '../lib/shelf.ts'
 import { genreName, lang, LANGS, setLang, t } from '../lib/i18n.ts'
 import { loadFromFile, saveToFile } from '../lib/backup.ts'
+import { calm, resizeFrom } from '../lib/motion.ts'
 
 const REPOSITORY = 'https://github.com/otsvt/bookshelf'
 
@@ -13,6 +14,19 @@ const searching = ref(false)
 const more = ref(false)
 const moreRoot = ref<HTMLElement | null>(null)
 const picker = ref<HTMLInputElement | null>(null)
+const searchBox = ref<HTMLElement | null>(null)
+const addButton = ref<HTMLElement | null>(null)
+
+watch(searching, async (isOpen) => {
+  const parts = [searchBox.value, addButton.value].filter((el) => el !== null)
+  const widths = parts.map((el) => el.getBoundingClientRect().width)
+  const hadFocus = searchBox.value?.contains(document.activeElement)
+  await nextTick()
+  parts.forEach((el) => el.getAnimations().forEach((a) => a instanceof CSSTransition || a.cancel()))
+  parts.forEach((el, i) => resizeFrom(el, widths[i] ?? 0))
+  if (!calm()) searchBox.value?.querySelector('[data-fade]')?.animate({ opacity: [0, 1] }, { duration: 200, easing: 'ease' })
+  if (isOpen || hadFocus) searchBox.value?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true })
+})
 
 function closeSearch() {
   filter.query = ''
@@ -52,7 +66,7 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
   <header
     class="sticky top-0 z-20 flex h-bar shrink-0 items-center justify-between gap-4 bg-paper px-side text-lg max-md:flex-col max-md:items-stretch max-md:justify-center max-md:gap-1.5 max-md:text-base"
   >
-    <nav class="flex items-center gap-2 max-md:-ml-2 max-md:gap-0.5" :aria-label="t('filters')">
+    <nav class="flex shrink-0 items-center gap-2 max-md:-ml-2 max-md:gap-0.5" :aria-label="t('filters')">
       <button class="chip max-md:px-2" :class="{ 'chip-dark': !isFiltered }" @click="all">{{ t('allBooks') }}</button>
       <FilterMenu
         :label="t('genres')" :items="genres" :selected="filter.genre" :selected-name="genreName(filter.genre)"
@@ -64,30 +78,26 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
       />
     </nav>
 
-    <div class="flex items-center gap-2">
-      <Transition name="fade" mode="out-in">
-        <label
-          v-if="searching"
-          class="flex items-center gap-2.5 rounded-lg bg-ink/7 px-3 py-2 focus-within:inset-ring focus-within:inset-ring-ink max-md:min-w-0 max-md:flex-1"
-          @vue:mounted="$event.el.querySelector('input').focus()"
-        >
+    <div class="flex min-w-0 items-center gap-2">
+      <div
+        ref="searchBox" class="rounded-lg transition-colors max-md:mr-auto"
+        :class="{ 'w-80 min-w-0 bg-ink/7 focus-within:inset-ring focus-within:inset-ring-ink max-md:w-0 max-md:flex-1': searching }"
+      >
+        <label v-if="searching" class="flex items-center gap-2 px-3.5 py-2 max-md:px-2">
           <AppIcon name="search" /><span class="sr-only">{{ t('findOnShelf') }}</span>
           <input
-            v-model="filter.query" class="w-58 leading-normal outline-none max-md:w-0 max-md:flex-1" :placeholder="t('titleOrAuthor')"
+            v-model="filter.query" data-fade class="w-0 flex-1 truncate leading-normal outline-none" :placeholder="t('titleOrAuthor')"
             @keydown.esc="closeSearch" @blur="filter.query || closeSearch()"
           />
-          <button type="button" :aria-label="t('closeSearch')" @click="closeSearch"><AppIcon name="close" /></button>
+          <button type="button" :aria-label="t('closeSearch')" @mousedown.prevent @click="closeSearch"><AppIcon name="close" /></button>
         </label>
-        <button
-          v-else class="chip max-md:mr-auto max-md:px-2" :aria-label="t('find')" :disabled="!books.length"
-          @click="searching = true"
-        >
-          <AppIcon name="search" /><span class="max-lg:hidden">{{ t('find') }}</span>
+        <button v-else class="chip max-md:px-2" :aria-label="t('find')" :disabled="!books.length" @click="searching = true">
+          <AppIcon name="search" /><span data-fade class="max-lg:hidden">{{ t('find') }}</span>
         </button>
-      </Transition>
+      </div>
 
       <button
-        class="chip chip-solid max-lg:px-3 max-md:gap-1 max-md:px-3.5 max-md:py-2" :aria-label="t('addBook')"
+        ref="addButton" class="chip chip-solid max-lg:px-3 max-md:gap-1 max-md:px-3.5 max-md:py-2" :aria-label="t('addBook')"
         @click="emit('add')"
       >
         <AppIcon name="plus" />

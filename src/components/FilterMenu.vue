@@ -42,7 +42,7 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
   <div ref="root" class="relative max-md:static">
     <div v-if="selected" class="flex items-center rounded-lg chip-active transition-colors">
       <button
-        class="rounded-lg py-2 pr-2.5 pl-3.5 -outline-offset-4 outline-white/70 max-md:max-w-26 max-md:pr-1 max-md:pl-2"
+        class="rounded-lg py-2 pr-2.5 pl-3.5 -outline-offset-4 outline-white/70 max-lg:max-w-40 max-md:max-w-26 max-md:pr-1 max-md:pl-2"
         :aria-expanded="isOpen" :aria-label="`${label}: ${name}`" @click="set(!isOpen)"
       >
         <span class="block truncate">{{ name }}</span>

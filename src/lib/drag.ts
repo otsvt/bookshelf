@@ -3,6 +3,7 @@ import type { ComponentPublicInstance } from 'vue'
 import type { Book, Status } from '../types.ts'
 import type { Slot } from './order.ts'
 import { books, placeBook } from './shelf.ts'
+import { calm, EASE } from './motion.ts'
 
 interface Drag {
   book: Book | null
@@ -39,7 +40,6 @@ function slotAt(row: HTMLElement | null, x: number, id: string) {
   const slot = { before: items[index]?.dataset.item ?? '', after: items[index - 1]?.dataset.item ?? '' }
   return { slot: index === mine ? null : slot, index }
 }
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function startDrag(e: PointerEvent, book: Book) {
   if (e.button !== 0 || e.pointerType === 'touch' || drag.book) return
@@ -139,7 +139,7 @@ async function land(id: string) {
   const dx = box.left + target.offsetLeft - row.scrollLeft + width / 2 - (a.left + a.width / 2)
   const dy = box.top + target.offsetTop + cover.offsetHeight / 2 - (a.top + a.height / 2)
   const flight = ghost.animate([{ rotate: '5deg' }, { rotate: '0deg', translate: `${dx}px ${dy}px`, scale: width / drag.width }], {
-    duration: 240, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'forwards',
+    duration: 240, easing: EASE, fill: 'forwards',
   })
   await Promise.race([flight.finished.catch(() => {}), new Promise((r) => setTimeout(r, 500))])
 }

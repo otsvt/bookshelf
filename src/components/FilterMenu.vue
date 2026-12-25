@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { FilterItem } from '../types.ts'
 import AppIcon from './AppIcon.vue'
 import { t } from '../lib/i18n.ts'
@@ -17,8 +17,9 @@ function set(value: boolean) {
   isOpen.value = value
   emit('open', value)
 }
-function reset() {
+async function reset() {
   pick('')
+  await nextTick()
   root.value?.querySelector('button')?.focus()
 }
 function pick(value: string) {
@@ -39,22 +40,28 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
 
 <template>
   <div ref="root" class="relative max-md:static">
-    <div class="flex">
+    <div v-if="selected" class="flex items-center rounded-lg chip-active transition-colors">
       <button
-        class="chip max-md:max-w-26 max-md:gap-1 max-md:px-2"
-        :class="[selected ? 'chip-dark rounded-r-none pr-1.5 max-md:pr-1' : '', isOpen && (selected ? 'bg-ink-light' : 'bg-ink/9')]"
-        :disabled="!items.length" :aria-expanded="isOpen" :aria-label="selected ? `${label}: ${name}` : label" @click="set(!isOpen)"
+        class="rounded-lg py-2 pr-2.5 pl-3.5 -outline-offset-4 outline-white/70 max-md:max-w-26 max-md:pr-1 max-md:pl-2"
+        :aria-expanded="isOpen" :aria-label="`${label}: ${name}`" @click="set(!isOpen)"
       >
-        <span class="truncate">{{ name || label }}</span>
-        <AppIcon v-if="!selected" name="down" class="transition-transform" :class="{ 'rotate-180': isOpen }" />
+        <span class="block truncate">{{ name }}</span>
       </button>
-      <button
-        v-if="selected" class="chip chip-dark rounded-l-none pr-3.5 pl-1.5 max-md:px-2.5"
-        :aria-label="t('resetFilter', name)" @click="reset"
-      >
-        <AppIcon name="close" />
+      <button class="group self-stretch pr-2 outline-none max-md:pl-1" :aria-label="t('resetFilter', name)" @click="reset">
+        <span
+          class="grid size-7 place-items-center rounded-md border border-transparent transition-colors group-hover:border-white/50 group-focus-visible:border-white"
+        >
+          <AppIcon name="close" />
+        </span>
       </button>
     </div>
+    <button
+      v-else class="chip max-md:gap-1 max-md:px-2" :class="{ 'bg-ink/9': isOpen }"
+      :disabled="!items.length" :aria-expanded="isOpen" @click="set(!isOpen)"
+    >
+      {{ label }}
+      <AppIcon name="down" class="transition-transform" :class="{ 'rotate-180': isOpen }" />
+    </button>
     <Transition name="menu">
       <div
         v-if="isOpen" :style="{ '--cols': `${columns} 250px`, '--menu-w': `min(${columns * 310}px, ${room}px)` }"

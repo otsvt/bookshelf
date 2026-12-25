@@ -156,6 +156,16 @@
     @apply bg-ink text-white hover:bg-ink-light;
   }
 
+  .chip-active {
+    @apply bg-ink text-white;
+
+    @media (hover: hover) {
+      &:has(> :first-child:hover) {
+        @apply bg-ink-light;
+      }
+    }
+  }
+
   .chip-solid {
     @apply bg-ink px-4.5 py-3 text-white hover:bg-ink-light;
   }

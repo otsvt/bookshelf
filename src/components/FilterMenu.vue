@@ -58,7 +58,7 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
             @click="pick(i.value)"
           >
             <span><span class="font-semibold">{{ i.strong }}</span> <span class="font-normal opacity-65">{{ i.soft }}</span></span>
-            <span v-if="i.count > 1" class="opacity-60">{{ i.count }}</span>
+            <span class="opacity-60">{{ i.count }}</span>
           </button>
         </div>
       </div>

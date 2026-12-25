@@ -1,12 +1,12 @@
 import { books, mergeBooks, notify } from './shelf.js'
-import { plural } from './text.js'
+import { t } from './i18n.js'
 
 export function saveToFile() {
   const data = { app: 'bookshelf', version: 1, savedAt: new Date().toISOString(), books: books.value }
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }))
   const a = document.createElement('a')
   a.href = url
-  a.download = `knizhnaya-polka-${new Date().toLocaleDateString('sv')}.json`
+  a.download = `bookshelf-${new Date().toLocaleDateString('sv')}.json`
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
@@ -40,8 +40,8 @@ export function parseBackup(text) {
 export async function loadFromFile(file) {
   try {
     const n = mergeBooks(parseBackup(await file.text()))
-    notify(n ? `Из файла: ${n} ${plural(n, 'книга', 'книги', 'книг')}` : 'Все книги из файла уже на полке')
+    notify(n ? t('loaded', n) : t('loadedNone'))
   } catch {
-    notify('Это не файл полки: книг в нём не нашлось')
+    notify(t('badFile'))
   }
 }

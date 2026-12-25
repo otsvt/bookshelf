@@ -4,6 +4,7 @@ import AppIcon from './AppIcon.vue'
 import BookCover from './BookCover.vue'
 import { drag, startDrag, usePinned } from '../lib/drag.js'
 import { fitTitle } from '../lib/look.js'
+import { t } from '../lib/i18n.js'
 import { moveBook } from '../lib/shelf.js'
 
 const props = defineProps({ band: { type: Object, required: true } })
@@ -39,7 +40,7 @@ watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
 
 <template>
   <section class="band" :class="[band.id, { target: isTarget, vacant: !band.books.length }]" :data-band="band.id">
-    <h2>{{ band.name }}</h2>
+    <h2>{{ t(band.id) }}</h2>
     <div class="stage">
       <div ref="row" class="row" @scroll.passive="measure">
         <TransitionGroup name="book" @before-leave="pinLeaving" @after-leave="measure">
@@ -55,13 +56,13 @@ watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
               <h3 :title="b.title" :style="{ fontSize: `${fitTitle(b.title, single ? { max: 58, width: 620 } : { max: 40, width: 182 })}px` }">{{ b.title }}</h3>
               <p class="by">{{ b.author }}</p>
               <p v-if="single && b.about" class="about">{{ b.about }}</p>
-              <button class="outline done" @click="moveBook(b.id, 'read', { undo: true })"><AppIcon name="check" />Дочитал</button>
+              <button class="outline done" @click="moveBook(b.id, 'read', { undo: true })"><AppIcon name="check" />{{ t('done') }}</button>
             </div>
           </article>
         </TransitionGroup>
       </div>
-      <Transition name="fade"><button v-if="back" class="arrow prev" aria-label="Назад" @click="page(-1)"><AppIcon name="left" /></button></Transition>
-      <Transition name="fade"><button v-if="forth" class="arrow next" aria-label="Дальше" @click="page(1)"><AppIcon name="right" /></button></Transition>
+      <Transition name="fade"><button v-if="back" class="arrow prev" :aria-label="t('back')" @click="page(-1)"><AppIcon name="left" /></button></Transition>
+      <Transition name="fade"><button v-if="forth" class="arrow next" :aria-label="t('forward')" @click="page(1)"><AppIcon name="right" /></button></Transition>
     </div>
   </section>
 </template>

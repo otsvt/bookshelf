@@ -4,6 +4,7 @@ import AppIcon from './AppIcon.vue'
 import BookCover from './BookCover.vue'
 import { GENRES } from '../lib/genres.js'
 import { safeCover } from '../lib/backup.js'
+import { genreName, t } from '../lib/i18n.js'
 import { shrinkImage } from '../lib/image.js'
 
 const props = defineProps({ heading: String, action: String, initial: { type: Object, default: () => ({}) } })
@@ -14,7 +15,7 @@ const link = computed({
   get: () => (form.cover.startsWith('data:') ? '' : form.cover),
   set: (v) => (form.cover = v.trim()),
 })
-const preview = computed(() => ({ ...form, title: form.title || 'Название', cover: safeCover(form.cover), demo: props.initial.demo }))
+const preview = computed(() => ({ ...form, title: form.title || t('title'), cover: safeCover(form.cover), demo: props.initial.demo }))
 const error = ref('')
 const first = ref(null)
 const file = ref(null)
@@ -28,16 +29,16 @@ async function choose(e) {
     form.cover = await shrinkImage(f)
     error.value = ''
   } catch {
-    error.value = 'Эту картинку не получилось открыть. Подойдёт JPG, PNG или WebP.'
+    error.value = t('badImage')
   }
 }
 function save() {
   if (!form.title.trim()) {
-    error.value = 'Без названия книгу потом не найти. Впишите его.'
+    error.value = t('needTitle')
     return first.value.focus()
   }
   if (form.cover && !safeCover(form.cover)) {
-    error.value = 'Ссылка на обложку должна начинаться с https://'
+    error.value = t('badLink')
     return
   }
   emit('save', { ...form, title: form.title.trim(), author: form.author.trim() })
@@ -50,25 +51,25 @@ function save() {
       <h2>{{ heading }}</h2>
       <div class="side">
         <BookCover :book="preview" />
-        <button type="button" class="outline" @click="file.click()">Выбрать картинку</button>
-        <button v-if="form.cover" type="button" class="plain" @click="form.cover = ''">Без картинки</button>
+        <button type="button" class="outline" @click="file.click()">{{ t('pickImage') }}</button>
+        <button v-if="form.cover" type="button" class="plain" @click="form.cover = ''">{{ t('noImage') }}</button>
         <input ref="file" type="file" accept="image/*" hidden @change="choose" />
       </div>
       <div class="fields">
-        <label>Название<input ref="first" v-model="form.title" autocomplete="off" /></label>
-        <label>Автор<input v-model="form.author" autocomplete="off" placeholder="Нескольких через запятую" /></label>
+        <label>{{ t('title') }}<input ref="first" v-model="form.title" autocomplete="off" /></label>
+        <label>{{ t('author') }}<input v-model="form.author" autocomplete="off" :placeholder="t('authorHint')" /></label>
         <div class="pair">
-          <label>Жанр
+          <label>{{ t('genre') }}
             <select v-model="form.genre">
-              <option value="">Не указан</option>
+              <option value="">{{ t('noGenre') }}</option>
               <option v-if="form.genre && !GENRES.includes(form.genre)">{{ form.genre }}</option>
-              <option v-for="g in GENRES" :key="g">{{ g }}</option>
+              <option v-for="g in GENRES" :key="g" :value="g">{{ genreName(g) }}</option>
             </select>
           </label>
-          <label>Год<input v-model="form.year" inputmode="numeric" maxlength="4" autocomplete="off" /></label>
+          <label>{{ t('year') }}<input v-model="form.year" inputmode="numeric" maxlength="4" autocomplete="off" /></label>
         </div>
-        <label>О книге<textarea v-model="form.about" rows="5"></textarea></label>
-        <label>Ссылка на обложку<input v-model="link" type="url" placeholder="https://" autocomplete="off" /></label>
+        <label>{{ t('about') }}<textarea v-model="form.about" rows="5"></textarea></label>
+        <label>{{ t('coverLink') }}<input v-model="link" type="url" placeholder="https://" autocomplete="off" /></label>
       </div>
     </div>
     <footer>
@@ -76,7 +77,7 @@ function save() {
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <div class="actions">
         <button class="chip solid"><AppIcon name="check" />{{ action }}</button>
-        <button type="button" class="chip" @click="emit('cancel')">Отмена</button>
+        <button type="button" class="chip" @click="emit('cancel')">{{ t('cancel') }}</button>
       </div>
     </footer>
   </form>

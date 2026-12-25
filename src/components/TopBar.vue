@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
 import FilterMenu from './FilterMenu.vue'
 import { authors, books, filter, genres, hasDemo, isFiltered, removeDemo, resetFilter } from '../lib/shelf.js'
+import { genreName, lang, LANGS, setLang, t } from '../lib/i18n.js'
 import { loadFromFile, saveToFile } from '../lib/backup.js'
 
 const emit = defineEmits(['add', 'veil'])
@@ -42,30 +43,33 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
 
 <template>
   <header class="bar">
-    <nav class="filters" aria-label="Фильтры">
-      <button class="chip" :class="{ on: !isFiltered }" @click="all">Все книги</button>
-      <FilterMenu label="Жанры" :items="genres" :selected="filter.genre" @pick="pick('genre', $event)" @open="emit('veil', $event)" />
-      <FilterMenu label="Авторы" :items="authors" :selected="filter.author" @pick="pick('author', $event)" @open="emit('veil', $event)" />
+    <nav class="filters" :aria-label="t('filters')">
+      <button class="chip" :class="{ on: !isFiltered }" @click="all">{{ t('allBooks') }}</button>
+      <FilterMenu :label="t('genres')" :items="genres" :selected="filter.genre" :selected-name="genreName(filter.genre)" @pick="pick('genre', $event)" @open="emit('veil', $event)" />
+      <FilterMenu :label="t('authors')" :items="authors" :selected="filter.author" @pick="pick('author', $event)" @open="emit('veil', $event)" />
     </nav>
 
     <div class="tools">
       <Transition name="fade" mode="out-in">
         <label v-if="searching" class="find" @vue:mounted="$event.el.querySelector('input').focus()">
-          <AppIcon name="search" /><span class="sr">Найти на полке</span>
-          <input v-model="filter.query" placeholder="Название или автор" @keydown.esc="closeSearch" @blur="filter.query || closeSearch()" />
-          <button type="button" aria-label="Закрыть поиск" @click="closeSearch"><AppIcon name="close" /></button>
+          <AppIcon name="search" /><span class="sr">{{ t('findOnShelf') }}</span>
+          <input v-model="filter.query" :placeholder="t('titleOrAuthor')" @keydown.esc="closeSearch" @blur="filter.query || closeSearch()" />
+          <button type="button" :aria-label="t('closeSearch')" @click="closeSearch"><AppIcon name="close" /></button>
         </label>
-        <button v-else class="chip" aria-label="Найти" :disabled="!books.length" @click="searching = true"><AppIcon name="search" /><span class="wide">Найти</span></button>
+        <button v-else class="chip" :aria-label="t('find')" :disabled="!books.length" @click="searching = true"><AppIcon name="search" /><span class="wide">{{ t('find') }}</span></button>
       </Transition>
-      <button class="chip solid" aria-label="Добавить книгу" @click="emit('add')"><AppIcon name="plus" /><span class="wide">Добавить книгу</span></button>
+      <button class="chip solid" :aria-label="t('addBook')" @click="emit('add')"><AppIcon name="plus" /><span class="wide">{{ t('addBook') }}</span></button>
+      <div class="langs" role="group" :aria-label="t('language')">
+        <button v-for="l in LANGS" :key="l" :class="{ chosen: lang === l }" :aria-pressed="lang === l" @click="setLang(l)">{{ l.toUpperCase() }}</button>
+      </div>
       <div ref="moreRoot" class="more">
-        <button class="chip dots" aria-label="Ещё" :aria-expanded="more" @click="more = !more"><AppIcon name="more" /></button>
+        <button class="chip dots" :aria-label="t('more')" :aria-expanded="more" @click="more = !more"><AppIcon name="more" /></button>
         <Transition name="menu">
           <div v-if="more" class="sheet">
-            <button :disabled="!books.length" @click="run(saveToFile)"><AppIcon name="save" />Сохранить полку в файл</button>
-            <button @click="run(() => picker.click())"><AppIcon name="load" />Загрузить из файла</button>
-            <button v-if="hasDemo" @click="run(removeDemo)"><AppIcon name="trash" />Убрать примеры</button>
-            <p>Книги хранятся только в этом браузере. Файл нужен для копии и переноса на другой компьютер.</p>
+            <button :disabled="!books.length" @click="run(saveToFile)"><AppIcon name="save" />{{ t('saveFile') }}</button>
+            <button @click="run(() => picker.click())"><AppIcon name="load" />{{ t('loadFile') }}</button>
+            <button v-if="hasDemo" @click="run(removeDemo)"><AppIcon name="trash" />{{ t('removeDemo') }}</button>
+            <p>{{ t('storageNote') }}</p>
           </div>
         </Transition>
         <input ref="picker" type="file" accept=".json,application/json" hidden @change="fromFile" />
@@ -85,6 +89,10 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
 .find input { width: 230px; border: 0; background: none; outline: none; }
 .find:focus-within { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .find button { display: flex; }
+.langs { display: flex; margin-left: 6px; font-size: 16px; }
+.langs button { padding: 8px 6px; opacity: 0.5; transition: opacity var(--quick); }
+.langs button:hover, .langs .chosen { opacity: 1; }
+.langs .chosen { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .more { position: relative; }
 .dots { padding: 12px; }
 .dots .icon { stroke-width: 3; }
@@ -103,13 +111,15 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
   .bar { font-size: 16px; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; }
   .filters { gap: 2px; margin-left: -9px; }
   .tools { position: relative; }
-  .tools > .chip:first-child { flex: 1; }
   .tools .wide { display: inline; }
+  .langs { margin-left: 0; font-size: 15px; }
   .chip.solid { padding: 9px 14px; }
   .chip { padding: 8px 9px; gap: 4px; }
   .filters .chip, .filters :deep(.chip) { padding: 8px 9px; gap: 4px; max-width: 40vw; overflow: hidden; }
   .find { flex: 1; min-width: 0; }
   .find input { flex: 1; width: 0; }
   .find ~ .solid .wide { display: none; }
+  .tools > .chip:first-child { flex: none; margin-right: auto; }
+  .tools > .chip:first-child .wide { display: none; }
 }
 </style>

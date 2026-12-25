@@ -8,6 +8,7 @@ import ShelfBand from './components/ShelfBand.vue'
 import SidePanel from './components/SidePanel.vue'
 import TopBar from './components/TopBar.vue'
 import { drag, setGhost, usePinned } from './lib/drag.js'
+import { t } from './lib/i18n.js'
 import { look } from './lib/look.js'
 import { addDemo, bands, books, filter, ready, start, toast, visible } from './lib/shelf.js'
 
@@ -35,7 +36,7 @@ onMounted(start)
 
 <template>
   <div :inert="panelOpen">
-    <h1 class="sr">Книжная полка</h1>
+    <h1 class="sr">{{ t('appName') }}</h1>
     <TopBar @add="add()" @veil="veil = $event" />
 
     <main v-if="ready" :style="{ '--n': Math.max(1, filled) }">
@@ -44,16 +45,16 @@ onMounted(start)
       </TransitionGroup>
 
       <section v-if="!books.length" class="empty">
-        <h2>Полка пока пустая</h2>
-        <p>Найдите книгу по названию или автору. Обложка, описание и жанр подтянутся сами.</p>
+        <h2>{{ t('emptyTitle') }}</h2>
+        <p>{{ t('emptyText') }}</p>
         <div>
-          <button class="chip solid" @click="add()"><AppIcon name="plus" />Добавить первую книгу</button>
-          <button class="chip" @click="addDemo">Посмотреть на примере</button>
+          <button class="chip solid" @click="add()"><AppIcon name="plus" />{{ t('addFirst') }}</button>
+          <button class="chip" @click="addDemo">{{ t('showDemo') }}</button>
         </div>
       </section>
       <section v-else-if="!visible.length" class="empty">
-        <h2>На полке такой нет</h2>
-        <div><button class="chip solid" @click="add(filter.query)"><AppIcon name="search" />Искать «{{ filter.query.trim() }}» в каталогах</button></div>
+        <h2>{{ t('notOnShelf') }}</h2>
+        <div><button class="chip solid" @click="add(filter.query)"><AppIcon name="search" />{{ t('searchCatalogs', filter.query.trim()) }}</button></div>
       </section>
     </main>
     <Transition name="fade"><div v-if="veil" class="veil"></div></Transition>
@@ -63,7 +64,7 @@ onMounted(start)
     <SidePanel v-if="openBook" :label="openBook.title" :tint="look(openBook).color" @close="panel = null">
       <BookDetails :book="openBook" @close="panel = null" />
     </SidePanel>
-    <SidePanel v-else-if="panel?.type === 'add'" label="Добавить книгу" @close="panel = null">
+    <SidePanel v-else-if="panel?.type === 'add'" :label="t('addBook')" @close="panel = null">
       <AddBook :start="panel.query" @close="panel = null" />
     </SidePanel>
   </Transition>
@@ -78,7 +79,7 @@ onMounted(start)
   <Transition name="toast">
     <div v-if="toast" :key="toast.key" class="toast" role="status">
       <span>{{ toast.text }}</span>
-      <button v-if="toast.undo" @click="undo">Вернуть</button>
+      <button v-if="toast.undo" @click="undo">{{ t('undo') }}</button>
     </div>
   </Transition>
 </template>

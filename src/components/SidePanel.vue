@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
+import { t } from '../lib/i18n.js'
 
 defineProps({ label: String, tint: { type: String, default: '#22302F' } })
 const emit = defineEmits(['close'])
@@ -30,7 +31,7 @@ onBeforeUnmount(() => {
   <div class="wrap">
     <div class="veil" @click="emit('close')" @wheel.prevent @touchmove.prevent></div>
     <aside ref="box" class="panel" role="dialog" aria-modal="true" :aria-label="label" tabindex="-1" :style="{ '--tint': tint }">
-      <button class="close" aria-label="Закрыть" @click="emit('close')"><AppIcon name="close" /></button>
+      <button class="close" :aria-label="t('close')" @click="emit('close')"><AppIcon name="close" /></button>
       <slot />
     </aside>
   </div>

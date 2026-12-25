@@ -1,8 +1,9 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
+import { t } from '../lib/i18n.js'
 
-const props = defineProps({ label: String, items: Array, selected: String })
+const props = defineProps({ label: String, items: Array, selected: String, selectedName: String })
 const emit = defineEmits(['pick', 'open'])
 const isOpen = ref(false)
 const root = ref(null)
@@ -34,9 +35,9 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
   <div ref="root" class="filter">
     <button
       class="chip" :class="{ on: selected, open: isOpen }" :disabled="!items.length"
-      :aria-expanded="isOpen" :aria-label="selected ? `Сбросить: ${selected}` : label" @click="toggle"
+      :aria-expanded="isOpen" :aria-label="selected ? t('resetFilter', selectedName || selected) : label" @click="toggle"
     >
-      {{ selected || label }}
+      {{ selectedName || selected || label }}
       <AppIcon :name="selected ? 'close' : 'down'" class="mark" />
     </button>
     <Transition name="menu">

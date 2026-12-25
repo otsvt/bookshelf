@@ -2,13 +2,13 @@ import { computed, reactive, ref } from 'vue'
 import { deleteBooks, loadBooks, onOutsideChange, saveBooks } from './storage.js'
 import { authorsOf, norm, sameBook, splitName } from './text.js'
 import { GENRES } from './genres.js'
+import { genreName, t } from './i18n.js'
 
 export const STATUSES = [
-  { id: 'now', name: 'Читаю', icon: 'book' },
-  { id: 'want', name: 'Хочу прочитать', icon: 'mark' },
-  { id: 'read', name: 'Прочитал', icon: 'check' },
+  { id: 'now', icon: 'book' },
+  { id: 'want', icon: 'mark' },
+  { id: 'read', icon: 'check' },
 ]
-export const statusName = (id) => STATUSES.find((s) => s.id === id)?.name
 
 export const books = ref([])
 export const ready = ref(false)
@@ -25,7 +25,7 @@ export function notify(text, undo) {
 const guard = (promise) =>
   promise.catch((e) => {
     console.error(e)
-    notify('Не получилось сохранить: браузер не даёт записать данные')
+    notify(t('saveFailed'))
   })
 
 const refresh = async () => (books.value = await loadBooks())
@@ -36,7 +36,7 @@ export async function start() {
     onOutsideChange(refresh)
   } catch (e) {
     console.error(e)
-    notify('Браузер не даёт хранить данные. Возможно, это приватное окно')
+    notify(t('noStorage'))
   }
   ready.value = true
 }
@@ -65,7 +65,7 @@ export function moveBook(id, status, { undo = false } = {}) {
   if (!book || book.status === status) return
   const before = { status: book.status, movedAt: book.movedAt }
   updateBook(id, { status, movedAt: Date.now() })
-  if (undo) notify(`«${book.title}» теперь в «${statusName(status)}»`, () => updateBook(id, before))
+  if (undo) notify(t('moved', book.title, t(status)), () => updateBook(id, before))
 }
 
 export function removeBook(id) {
@@ -73,7 +73,7 @@ export function removeBook(id) {
   if (!book) return
   books.value = books.value.filter((b) => b.id !== id)
   guard(deleteBooks([id]))
-  notify(`«${book.title}» больше не на полке`, () => {
+  notify(t('removed', book.title), () => {
     books.value.push(book)
     guard(saveBooks([book]))
   })
@@ -113,7 +113,7 @@ const tally = (values) => {
 export const genres = computed(() => {
   const m = tally(books.value.map((b) => b.genre).filter(Boolean))
   const order = (g) => (GENRES.indexOf(g) + 1 || 99)
-  return [...m].map(([value, count]) => ({ value, count, strong: value, soft: '' }))
+  return [...m].map(([value, count]) => ({ value, count, strong: genreName(value), soft: '' }))
     .sort((a, b) => order(a.value) - order(b.value))
 })
 

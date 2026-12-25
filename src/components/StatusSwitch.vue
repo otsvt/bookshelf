@@ -1,16 +1,17 @@
 <script setup>
 import AppIcon from './AppIcon.vue'
+import { t } from '../lib/i18n.js'
 import { STATUSES } from '../lib/shelf.js'
 const model = defineModel({ type: String })
 </script>
 
 <template>
-  <div class="switch" role="radiogroup" aria-label="Полка">
+  <div class="switch" role="radiogroup" :aria-label="t('shelf')">
     <button
       v-for="s in STATUSES" :key="s.id" type="button" role="radio"
       :aria-checked="model === s.id" :class="{ on: model === s.id }" @click="model = s.id"
     >
-      <AppIcon :name="s.icon" />{{ s.name }}
+      <AppIcon :name="s.icon" />{{ t(s.id) }}
     </button>
   </div>
 </template>

@@ -5,13 +5,14 @@ import BookCover from './BookCover.vue'
 import BookForm from './BookForm.vue'
 import StatusSwitch from './StatusSwitch.vue'
 import { fitTitle } from '../lib/look.js'
+import { genreName, t } from '../lib/i18n.js'
 import { moveBook, removeBook, updateBook } from '../lib/shelf.js'
 
 const props = defineProps({ book: { type: Object, required: true } })
 const emit = defineEmits(['close'])
 const editing = ref(false)
 const status = computed({ get: () => props.book.status, set: (s) => moveBook(props.book.id, s) })
-const facts = computed(() => [props.book.genre, props.book.year].filter(Boolean).join(', '))
+const facts = computed(() => [genreName(props.book.genre), props.book.year].filter(Boolean).join(', '))
 
 function save(patch) {
   updateBook(props.book.id, patch)
@@ -25,7 +26,7 @@ function remove() {
 
 <template>
   <Transition name="fade" mode="out-in">
-    <BookForm v-if="editing" heading="Изменить книгу" :initial="book" action="Сохранить" @save="save" @cancel="editing = false" />
+    <BookForm v-if="editing" :heading="t('editBook')" :initial="book" :action="t('save')" @save="save" @cancel="editing = false" />
     <div v-else class="details">
       <div class="body">
         <div class="cover-box"><BookCover :book="book" /></div>
@@ -39,8 +40,8 @@ function remove() {
       <footer>
         <StatusSwitch v-model="status" />
         <div class="actions">
-          <button class="chip danger" @click="remove"><AppIcon name="trash" />Убрать с полки</button>
-          <button class="chip" @click="editing = true"><AppIcon name="edit" />Изменить</button>
+          <button class="chip danger" @click="remove"><AppIcon name="trash" />{{ t('remove') }}</button>
+          <button class="chip" @click="editing = true"><AppIcon name="edit" />{{ t('edit') }}</button>
         </div>
       </footer>
     </div>

@@ -5,7 +5,8 @@ import BookCover from './BookCover.vue'
 import BookForm from './BookForm.vue'
 import StatusSwitch from './StatusSwitch.vue'
 import { details, searchCatalogs } from '../lib/search.js'
-import { addBook, findSame, notify, statusName } from '../lib/shelf.js'
+import { t } from '../lib/i18n.js'
+import { addBook, findSame, notify } from '../lib/shelf.js'
 
 const props = defineProps({ start: { type: String, default: '' } })
 const emit = defineEmits(['close'])
@@ -56,25 +57,25 @@ async function add(item) {
   if (!findSame(book)) addBook(book, to)
 }
 function saveManual(data) {
-  if (findSame(data)) return notify('Такая книга уже стоит на полке')
+  if (findSame(data)) return notify(t('alreadyThere'))
   addBook(data, status.value)
-  notify(`«${data.title}» теперь в «${statusName(status.value)}»`)
+  notify(t('moved', data.title, t(status.value)))
   emit('close')
 }
 </script>
 
 <template>
   <Transition name="fade" mode="out-in">
-    <BookForm v-if="manual" heading="Новая книга" action="Поставить на полку" :initial="{ title: query }" @save="saveManual" @cancel="manual = false">
+    <BookForm v-if="manual" :heading="t('newBook')" :action="t('putOnShelf')" :initial="{ title: query }" @save="saveManual" @cancel="manual = false">
       <StatusSwitch v-model="status" />
     </BookForm>
     <div v-else class="add">
       <header>
-        <h2>Добавить книгу</h2>
+        <h2>{{ t('addBook') }}</h2>
         <label class="search">
-          <AppIcon name="search" /><span class="sr">Название, автор или ISBN</span>
-          <input ref="input" v-model="query" placeholder="Название, автор или ISBN" autocomplete="off" />
-          <i v-if="state === 'loading'" class="spin" aria-label="Ищу"></i>
+          <AppIcon name="search" /><span class="sr">{{ t('query') }}</span>
+          <input ref="input" v-model="query" :placeholder="t('query')" autocomplete="off" />
+          <i v-if="state === 'loading'" class="spin" :aria-label="t('searching')"></i>
         </label>
         <StatusSwitch v-model="status" />
       </header>
@@ -88,17 +89,17 @@ function saveManual(data) {
               <p>{{ b.author }}<template v-if="b.year">, {{ b.year }}</template></p>
               <button class="outline" :disabled="adding.has(b.key) || !!findSame(b)" @click="add(b)">
                 <AppIcon :name="findSame(b) ? 'check' : 'plus'" />
-                {{ findSame(b) ? statusName(findSame(b).status) : adding.has(b.key) ? 'Ставлю' : 'На полку' }}
+                {{ findSame(b) ? t(findSame(b).status) : adding.has(b.key) ? t('adding') : t('toShelf') }}
               </button>
             </div>
           </li>
         </TransitionGroup>
-        <p v-if="state === 'done' && !found.length" class="note">В каталогах такой книги нет. Так бывает с редкими изданиями и нон-фикшном: заведите карточку сами, обложка нарисуется.</p>
-        <p v-if="state === 'failed'" class="note">Каталоги не отвечают. Проверьте интернет и попробуйте ещё раз или заполните карточку сами.</p>
+        <p v-if="state === 'done' && !found.length" class="note">{{ t('nothingFound') }}</p>
+        <p v-if="state === 'failed'" class="note">{{ t('catalogsDown') }}</p>
       </div>
 
       <footer>
-        <button class="chip" :class="{ solid: !found.length && (state === 'done' || state === 'failed') }" @click="manual = true"><AppIcon name="edit" />Заполнить самому</button>
+        <button class="chip" :class="{ solid: !found.length && (state === 'done' || state === 'failed') }" @click="manual = true"><AppIcon name="edit" />{{ t('fillMyself') }}</button>
       </footer>
     </div>
   </Transition>

@@ -1,0 +1,63 @@
+:root {
+  --ink: #22302f;
+  --paper: #eef0ec;
+  --band-now: #c5d0cb;
+  --band-want: #eef0ec;
+  --band-read: #d9d9cf;
+  --band-target: #cbd8c9;
+  --target: #4f6f58;
+  --danger: #8a332d;
+  --veil: #22302f55;
+  --display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --text: 'Golos Text Variable', system-ui, sans-serif;
+  --side: 48px;
+  --label: 372px;
+  --bar: 84px;
+  /* Все переходы берут длительность и кривую отсюда. */
+  --quick: 0.16s ease;
+  --move: 0.3s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+@media (max-width: 1200px) { :root { --side: 32px; --label: 290px; } }
+@media (max-width: 860px) { :root { --side: 18px; --bar: 104px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 17px/1.4 var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; }
+:focus-visible { outline: 2.5px solid var(--target); outline-offset: 3px; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 8px; white-space: nowrap;
+  transition: background var(--quick), color var(--quick), opacity var(--quick);
+}
+.chip:hover { background: #22302f14; }
+.chip.on { background: var(--ink); color: #fff; }
+.chip.solid { background: var(--ink); color: #fff; padding: 12px 18px; }
+.chip.solid:hover, .chip.on:hover { background: #34474a; }
+.chip:disabled { opacity: 0.5; cursor: default; }
+
+.outline {
+  display: inline-flex; align-items: center; gap: 8px; width: max-content;
+  padding: 7px 14px; border: 1.5px solid currentColor; border-radius: 8px;
+  font-size: 16px; white-space: nowrap;
+  transition: background var(--quick), color var(--quick), opacity var(--quick);
+}
+.outline:hover:not(:disabled) { background: var(--ink); color: #fff; }
+.outline:disabled { border-color: transparent; padding-inline: 0; opacity: 0.7; cursor: default; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

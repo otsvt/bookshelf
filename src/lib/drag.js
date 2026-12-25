@@ -103,7 +103,7 @@ async function land(id) {
   if (!b.width) return
   const dx = b.left + b.width / 2 - (a.left + a.width / 2)
   const dy = b.top + b.height / 2 - (a.top + a.height / 2)
-  const flight = ghost.animate([{ transform: 'rotate(5deg)' }, { transform: `translate(${dx}px, ${dy}px) scale(${b.width / drag.width})` }], {
+  const flight = ghost.animate([{ rotate: '5deg' }, { rotate: '0deg', translate: `${dx}px ${dy}px`, scale: b.width / drag.width }], {
     duration: 240, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'forwards',
   })
   // Animations can freeze in a background tab, so wait half a second at most.

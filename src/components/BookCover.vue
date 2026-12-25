@@ -21,10 +21,10 @@ const size = computed(() => fitTitle(props.book.title, { max: 21, width: 86 }))
       :src="book.cover" alt="" draggable="false" referrerpolicy="no-referrer" @error="broken = true"
     />
     <!-- The drawing comes only from the site's own code (src/demo), never from shelf data -->
-    <div v-else-if="view.svg" class="size-full [&>svg]:size-full" v-html="view.svg"></div>
+    <div v-else-if="view.svg" class="size-full *:size-full" v-html="view.svg"></div>
     <template v-else>
       <svg
-        class="absolute inset-x-0 bottom-0 h-[52%] w-full"
+        class="absolute inset-x-0 bottom-0 h-1/2 w-full"
         viewBox="0 0 100 80" :fill="view.art" preserveAspectRatio="xMidYMax slice"
       >
         <circle v-if="view.shape === 0" cx="62" cy="50" r="34" />
@@ -33,9 +33,9 @@ const size = computed(() => fitTitle(props.book.title, { max: 21, width: 86 }))
         <path v-else-if="view.shape === 3" d="M12 80V52h14v28zM32 80V36h14v44zM52 80V20h14v60zM72 80V8h14v72z" />
         <path v-else d="M100 80H0L58 14z" />
       </svg>
-      <div class="absolute inset-0 flex flex-col gap-[1.5cqw] px-[7cqw] py-[6cqw] font-display">
-        <span class="text-[7cqw]/[1.1] font-bold">{{ book.author }}</span>
-        <span class="leading-[0.92] font-black wrap-anywhere" :style="{ fontSize: `${size}cqw` }">{{ book.title }}</span>
+      <div class="absolute inset-0 cover-text flex flex-col font-display">
+        <span class="font-bold">{{ book.author }}</span>
+        <span class="leading-display font-black wrap-anywhere" :style="{ fontSize: `${size}cqw` }">{{ book.title }}</span>
       </div>
     </template>
   </div>

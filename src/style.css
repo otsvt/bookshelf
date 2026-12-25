@@ -23,24 +23,50 @@
   --font-sans: 'Golos Text Variable', system-ui, sans-serif;
   --font-display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
 
+  --leading-display: 0.92;
+  --tracking-display: -0.01em;
+
   --text-sm: 14px;
   --text-sm--line-height: 1.4;
+  --text-body: 17px;
+  --text-body--line-height: 1.4;
   --text-base: 16px;
   --text-base--line-height: 1.4;
   --text-lg: 18px;
   --text-lg--line-height: 1.4;
   --text-xl: 20px;
   --text-xl--line-height: 1.4;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 0.95;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 0.92;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 0.88;
+  --text-6xl: 64px;
+  --text-6xl--line-height: 0.88;
+  --text-8xl: 88px;
+  --text-8xl--line-height: 0.86;
 
   /* Page side padding, band heading column and top bar height. */
   --spacing-side: 48px;
   --spacing-label: 372px;
   --spacing-bar: 84px;
+  --spacing-menu: calc(100vh - 130px);
+
+  /* Widths that depend on the window: book cover in the panel, text of a single book, the panel itself. */
+  --container-cover: clamp(180px, (100vh - 330px) / 1.5, 380px);
+  --container-about: min(660px, 40vw);
+  --container-panel: min(960px, 64vw);
+
+  /* A side column as wide as its content, and the rest. */
+  --grid-template-columns-aside: auto minmax(0, 1fr);
 
   --shadow-cover: 0 1px 2px #0003, 0 8px 18px #0002;
   --shadow-menu: 0 20px 60px #1a2a2a50;
   --shadow-panel: -20px 0 60px #1a2a2a40;
   --shadow-toast: 0 14px 40px #1a2a2a60;
+  --shadow-arrow: 0 4px 14px #0002;
+  --drop-shadow-ghost: 0 24px 30px #0005;
 
   --default-transition-duration: 160ms;
   --default-transition-timing-function: ease;
@@ -48,7 +74,7 @@
   --animate-lift: lift 0.18s ease;
   @keyframes lift {
     from {
-      transform: none;
+      rotate: 0deg;
       filter: none;
     }
   }
@@ -67,7 +93,7 @@
   }
 
   body {
-    @apply bg-paper font-sans text-[17px]/[1.4] font-medium text-ink antialiased;
+    @apply bg-paper font-sans text-body font-medium text-ink antialiased;
   }
 
   button {
@@ -80,7 +106,7 @@
   }
 
   :focus-visible {
-    @apply outline-[2.5px] outline-offset-3 outline-target;
+    @apply outline-2 outline-offset-3 outline-target;
   }
 }
 
@@ -98,23 +124,43 @@
   }
 
   .btn-outline {
-    @apply inline-flex w-max items-center gap-2 rounded-lg border-[1.5px] border-current px-3.5 py-[7px] text-base whitespace-nowrap transition enabled:hover:bg-ink enabled:hover:text-white disabled:cursor-default disabled:border-transparent disabled:px-0 disabled:opacity-70;
+    @apply inline-flex w-max items-center gap-2 rounded-lg border border-current px-3.5 py-2 text-base whitespace-nowrap transition enabled:hover:bg-ink enabled:hover:text-white disabled:cursor-default disabled:border-transparent disabled:px-0 disabled:opacity-70;
   }
 
   .menu-item {
-    @apply flex w-full items-center gap-3 rounded-lg px-3 py-[11px] transition-colors enabled:hover:bg-mist disabled:cursor-default disabled:opacity-45;
+    @apply flex w-full items-center gap-3 rounded-lg px-3 py-2.5 transition-colors enabled:hover:bg-mist disabled:cursor-default disabled:opacity-45;
   }
 
   .panel-title {
-    @apply pr-15 font-display text-[64px]/[0.9] font-black max-sm:text-[46px];
+    @apply pr-15 font-display text-6xl font-black max-sm:text-5xl;
   }
 
   .field {
-    @apply grid gap-1.5 text-[15px];
+    @apply grid gap-1.5 text-base;
   }
 
   .field-input {
-    @apply w-full rounded-lg border-[1.5px] border-transparent bg-white/69 px-[13px] py-[11px] text-[17px] transition-colors focus:border-ink focus:bg-white focus:outline-none;
+    @apply w-full rounded-lg border border-transparent bg-white/69 px-3 py-2.5 text-body transition-colors focus:border-ink focus:bg-white focus:outline-none;
+  }
+
+  /* Sizes on a drawn cover follow the cover width. */
+  .cover-text {
+    gap: 1.5cqw;
+    padding: 6cqw 7cqw;
+    font-size: 7cqw;
+    line-height: 1.1;
+  }
+
+  /* --size is picked for the title length, smaller screens cap it. */
+  .title-fit {
+    font-size: min(var(--size), var(--title-max, 104px));
+
+    @variant max-lg {
+      --title-max: 72px;
+    }
+    @variant max-sm {
+      --title-max: 52px;
+    }
   }
 
   /* Cover height: --n visible bands share the screen, but covers never get too small or too large. */
@@ -122,6 +168,8 @@
     --pad: 29px;
     --inset: 0px;
     --cover-h: clamp(224px, calc((100vh - var(--spacing-bar)) / var(--n, 3) - var(--pad) * 2 - var(--inset)), 372px);
+    --cover-w: calc(var(--cover-h) / 1.5);
+    --row-h: calc(var(--cover-h) + var(--pad) * 2);
 
     @variant max-md {
       --pad: 14px;
@@ -140,6 +188,10 @@
       --cover-h: 20px;
     }
   }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

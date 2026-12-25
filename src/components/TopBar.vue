@@ -43,10 +43,10 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
 
 <template>
   <header
-    class="sticky top-0 z-20 flex h-bar items-center justify-between gap-4 bg-paper px-side text-[19px] max-md:flex-col max-md:items-stretch max-md:justify-center max-md:gap-1.5 max-md:text-base"
+    class="sticky top-0 z-20 flex h-bar shrink-0 items-center justify-between gap-4 bg-paper px-side text-lg max-md:flex-col max-md:items-stretch max-md:justify-center max-md:gap-1.5 max-md:text-base"
   >
-    <nav class="flex items-center gap-2 max-md:-ml-[9px] max-md:gap-0.5" :aria-label="t('filters')">
-      <button class="chip max-md:px-[9px]" :class="{ 'chip-dark': !isFiltered }" @click="all">{{ t('allBooks') }}</button>
+    <nav class="flex items-center gap-2 max-md:-ml-2 max-md:gap-0.5" :aria-label="t('filters')">
+      <button class="chip max-md:px-2" :class="{ 'chip-dark': !isFiltered }" @click="all">{{ t('allBooks') }}</button>
       <FilterMenu
         :label="t('genres')" :items="genres" :selected="filter.genre" :selected-name="genreName(filter.genre)"
         @pick="pick('genre', $event)" @open="emit('veil', $event)"
@@ -61,18 +61,18 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
       <Transition name="fade" mode="out-in">
         <label
           v-if="searching"
-          class="flex items-center gap-2.5 rounded-lg bg-ink/7 px-3 py-2 focus-within:inset-ring-[1.5px] focus-within:inset-ring-ink max-md:min-w-0 max-md:flex-1"
+          class="flex items-center gap-2.5 rounded-lg bg-ink/7 px-3 py-2 focus-within:inset-ring focus-within:inset-ring-ink max-md:min-w-0 max-md:flex-1"
           @vue:mounted="$event.el.querySelector('input').focus()"
         >
           <AppIcon name="search" /><span class="sr-only">{{ t('findOnShelf') }}</span>
           <input
-            v-model="filter.query" class="w-[230px] leading-normal outline-none max-md:w-0 max-md:flex-1" :placeholder="t('titleOrAuthor')"
+            v-model="filter.query" class="w-58 leading-normal outline-none max-md:w-0 max-md:flex-1" :placeholder="t('titleOrAuthor')"
             @keydown.esc="closeSearch" @blur="filter.query || closeSearch()"
           />
           <button type="button" :aria-label="t('closeSearch')" @click="closeSearch"><AppIcon name="close" /></button>
         </label>
         <button
-          v-else class="chip max-md:mr-auto max-md:px-[9px]" :aria-label="t('find')" :disabled="!books.length"
+          v-else class="chip max-md:mr-auto max-md:px-2" :aria-label="t('find')" :disabled="!books.length"
           @click="searching = true"
         >
           <AppIcon name="search" /><span class="max-lg:hidden">{{ t('find') }}</span>
@@ -80,17 +80,17 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
       </Transition>
 
       <button
-        class="chip chip-solid max-lg:px-3 max-md:gap-1 max-md:px-3.5 max-md:py-[9px]" :aria-label="t('addBook')"
+        class="chip chip-solid max-lg:px-3 max-md:gap-1 max-md:px-3.5 max-md:py-2" :aria-label="t('addBook')"
         @click="emit('add')"
       >
         <AppIcon name="plus" />
         <span class="max-lg:hidden" :class="{ 'max-md:inline': !searching }">{{ t('addBook') }}</span>
       </button>
 
-      <div class="ml-1.5 flex text-base max-md:ml-0 max-md:text-[15px]" role="group" :aria-label="t('language')">
+      <div class="ml-1.5 flex text-base max-md:ml-0 max-md:text-sm" role="group" :aria-label="t('language')">
         <button
           v-for="l in LANGS" :key="l" class="px-1.5 py-2 transition-opacity hover:opacity-100"
-          :class="lang === l ? 'underline decoration-2 underline-offset-[5px]' : 'opacity-50'"
+          :class="lang === l ? 'underline decoration-2 underline-offset-4' : 'opacity-50'"
           :aria-pressed="lang === l" @click="setLang(l)"
         >
           {{ l.toUpperCase() }}
@@ -99,19 +99,19 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
 
       <div ref="moreRoot" class="relative">
         <button
-          class="chip p-3 max-md:px-[9px] max-md:py-2" :aria-label="t('more')" :aria-expanded="more" @click="more = !more"
+          class="chip p-3 max-md:px-2 max-md:py-2" :aria-label="t('more')" :aria-expanded="more" @click="more = !more"
         >
           <AppIcon name="more" class="stroke-3" />
         </button>
         <Transition name="menu">
           <div
             v-if="more"
-            class="absolute top-[calc(100%+10px)] right-0 z-5 w-[300px] rounded-xl bg-white p-2 text-base shadow-menu"
+            class="absolute top-full right-0 z-5 mt-2.5 w-75 rounded-xl bg-white p-2 text-base shadow-menu"
           >
             <button class="menu-item" :disabled="!books.length" @click="run(saveToFile)"><AppIcon name="save" />{{ t('saveFile') }}</button>
             <button class="menu-item" @click="run(() => picker.click())"><AppIcon name="load" />{{ t('loadFile') }}</button>
             <button v-if="hasDemo" class="menu-item" @click="run(removeDemo)"><AppIcon name="trash" />{{ t('removeDemo') }}</button>
-            <p class="mt-1.5 border-t border-[#e3e6e3] p-3 text-sm font-normal opacity-75">{{ t('storageNote') }}</p>
+            <p class="mt-1.5 border-t border-ink/10 p-3 text-sm font-normal opacity-75">{{ t('storageNote') }}</p>
           </div>
         </Transition>
         <input ref="picker" type="file" accept=".json,application/json" hidden @change="fromFile" />

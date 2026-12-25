@@ -12,7 +12,7 @@ import { t } from './lib/i18n.js'
 import { look } from './lib/look.js'
 import { addDemo, bands, books, filter, ready, start, toast, visible } from './lib/shelf.js'
 
-const HEADING = 'font-display text-[88px]/[0.86] font-black wrap-anywhere max-md:text-[54px]'
+const HEADING = 'font-display text-8xl font-black wrap-anywhere max-md:text-5xl'
 
 const panel = ref(null) // { type: 'book', id } or { type: 'add', query }
 const veil = ref(false)
@@ -37,24 +37,24 @@ onMounted(start)
 </script>
 
 <template>
-  <div :inert="panelOpen">
+  <div class="flex min-h-screen flex-col" :inert="panelOpen">
     <h1 class="sr-only">{{ t('appName') }}</h1>
     <TopBar @add="add()" @veil="veil = $event" />
 
-    <main v-if="ready" class="relative flex min-h-[calc(100vh-var(--spacing-bar))] flex-col" :style="{ '--n': Math.max(1, filled) }">
+    <main v-if="ready" class="relative flex grow flex-col" :style="{ '--n': Math.max(1, filled) }">
       <TransitionGroup name="band" @before-leave="pinLeaving">
         <ShelfBand v-for="b in shown" :key="b.id" :band="b" @open="panel = { type: 'book', id: $event }" />
       </TransitionGroup>
 
-      <section v-if="!books.length" class="grid justify-items-start gap-5 px-side py-[14vh]">
+      <section v-if="!books.length" class="grid justify-items-start gap-5 px-side py-32">
         <h2 :class="HEADING">{{ t('emptyTitle') }}</h2>
-        <p class="max-w-[520px] text-xl leading-normal font-normal">{{ t('emptyText') }}</p>
+        <p class="max-w-130 text-xl leading-normal font-normal">{{ t('emptyText') }}</p>
         <div class="mt-2 flex flex-wrap gap-2">
           <button class="chip chip-solid" @click="add()"><AppIcon name="plus" />{{ t('addFirst') }}</button>
           <button class="chip" @click="addDemo">{{ t('showDemo') }}</button>
         </div>
       </section>
-      <section v-else-if="!visible.length" class="grid justify-items-start gap-5 px-side py-[14vh]">
+      <section v-else-if="!visible.length" class="grid justify-items-start gap-5 px-side py-32">
         <h2 :class="HEADING">{{ t('notOnShelf') }}</h2>
         <div class="mt-2"><button class="chip chip-solid" @click="add(filter.query)"><AppIcon name="search" />{{ t('searchCatalogs', filter.query.trim()) }}</button></div>
       </section>
@@ -73,7 +73,7 @@ onMounted(start)
 
   <div
     v-if="drag.book" :ref="setGhost"
-    class="pointer-events-none fixed z-60 transform-[rotate(5deg)] animate-lift drop-shadow-[0_24px_30px_#0005]"
+    class="pointer-events-none fixed z-60 rotate-5 animate-lift drop-shadow-ghost"
     :style="{ width: `${drag.width}px`, left: `${drag.x}px`, top: `${drag.y}px` }"
   >
     <BookCover :book="drag.book" />
@@ -81,7 +81,7 @@ onMounted(start)
 
   <Transition name="toast">
     <div v-if="toast" :key="toast.key" role="status"
-      class="fixed bottom-7 left-1/2 z-70 flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-5 rounded-[10px] bg-ink px-5 py-3.5 text-base text-white shadow-toast"
+      class="fixed inset-x-4 bottom-7 z-70 mx-auto flex w-fit items-center gap-5 rounded-lg bg-ink px-5 py-3.5 text-base text-white shadow-toast"
     >
       <span>{{ toast.text }}</span>
       <button v-if="toast.undo" class="font-semibold underline underline-offset-3" @click="undo">{{ t('undo') }}</button>

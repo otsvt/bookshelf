@@ -34,7 +34,7 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
 <template>
   <div ref="root" class="relative max-md:static">
     <button
-      class="chip max-md:max-w-[40vw] max-md:gap-1 max-md:overflow-hidden max-md:px-[9px]"
+      class="chip max-md:max-w-36 max-md:gap-1 max-md:overflow-hidden max-md:px-2"
       :class="{ 'chip-dark': selected, 'bg-ink/9': isOpen }" :disabled="!items.length"
       :aria-expanded="isOpen" :aria-label="selected ? t('resetFilter', selectedName || selected) : label" @click="toggle"
     >
@@ -43,8 +43,8 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
     </button>
     <Transition name="menu">
       <div
-        v-if="isOpen" :style="{ '--cols': columns }"
-        class="absolute top-[calc(100%+14px)] -left-2 z-5 max-h-[calc(100vh-130px)] w-[min(calc(var(--cols)*310px),92vw)] columns-(--cols) gap-x-5 overflow-auto rounded-[14px] bg-white p-5.5 shadow-menu max-md:inset-x-side max-md:top-[calc(100%+6px)] max-md:w-auto max-md:columns-1"
+        v-if="isOpen" :style="{ '--cols': columns, '--menu-w': `min(${columns * 310}px, 92vw)` }"
+        class="absolute top-full -left-2 z-5 mt-3.5 max-h-menu w-(--menu-w) columns-(--cols) gap-x-5 overflow-auto rounded-xl bg-white p-5.5 shadow-menu max-md:inset-x-side max-md:mt-1.5 max-md:w-auto max-md:columns-1"
       >
         <button
           v-for="i in items" :key="i.value"

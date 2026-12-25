@@ -32,7 +32,7 @@ onBeforeUnmount(() => {
     <div class="panel-veil absolute inset-0 bg-ink/33" @click="emit('close')" @wheel.prevent @touchmove.prevent></div>
     <aside
       ref="box"
-      class="panel-body absolute inset-y-0 right-0 flex w-[min(960px,100%)] flex-col overscroll-contain shadow-panel transition-colors duration-300 outline-none xl:max-[1500px]:w-[64vw]"
+      class="panel-body absolute inset-y-0 right-0 flex w-full max-w-240 flex-col overscroll-contain shadow-panel transition-colors duration-300 outline-none xl:max-w-panel"
       role="dialog" aria-modal="true" :aria-label="label" tabindex="-1"
       :style="{ background: `color-mix(in oklab, ${tint} 13%, #f1f0ed)` }"
     >

@@ -78,11 +78,11 @@ function saveManual(data) {
       <header class="grid gap-4.5 px-15 pt-10 pb-5.5 max-lg:px-9 max-sm:px-4.5 max-sm:pt-5 max-sm:pb-4">
         <h2 class="panel-title">{{ t('addBook') }}</h2>
         <label
-          class="flex items-center gap-3 rounded-[10px] border-[1.5px] border-transparent bg-white px-4 transition-colors focus-within:border-ink"
+          class="flex items-center gap-3 rounded-lg border border-transparent bg-white px-4 transition-colors focus-within:border-ink"
         >
           <AppIcon name="search" /><span class="sr-only">{{ t('query') }}</span>
           <input
-            ref="input" v-model="query" class="min-w-0 flex-1 py-[15px] text-[19px] outline-none"
+            ref="input" v-model="query" class="min-w-0 flex-1 py-3.5 text-lg outline-none"
             :placeholder="t('query')" autocomplete="off"
           />
           <span
@@ -96,19 +96,19 @@ function saveManual(data) {
       <div class="min-h-0 flex-1 overflow-auto px-15 pt-2 pb-5 max-lg:px-9 max-sm:px-4.5" aria-live="polite">
         <TransitionGroup
           name="found" tag="ul"
-          class="grid grid-cols-[repeat(auto-fill,minmax(330px,1fr))] gap-x-8 gap-y-6.5 max-sm:grid-cols-1"
+          class="grid grid-cols-2 gap-x-8 gap-y-6.5 max-sm:grid-cols-1"
         >
           <li v-for="b in found" :key="b.key" class="flex min-w-0 gap-4.5">
             <div class="w-24 flex-none"><BookCover :book="{ ...b, cover: b.thumb }" /></div>
             <!-- mt-auto keeps the button level with the bottom of the cover, however long the title is -->
             <div class="flex min-w-0 flex-1 flex-col">
               <h3
-                class="line-clamp-2 pb-0.5 font-display text-[27px]/[0.95] font-black wrap-anywhere"
+                class="line-clamp-2 pb-0.5 font-display text-2xl font-black wrap-anywhere"
                 :lang="langOf(b)" :title="b.title"
               >
                 {{ b.title }}
               </h3>
-              <p class="mt-1 line-clamp-2 text-[15px] font-normal">{{ [b.author, b.year].filter(Boolean).join(', ') }}</p>
+              <p class="mt-1 line-clamp-2 text-base font-normal">{{ [b.author, b.year].filter(Boolean).join(', ') }}</p>
               <button class="btn-outline mt-auto" :disabled="adding.has(b.key) || !!findSame(b)" @click="add(b)">
                 <AppIcon :name="findSame(b) ? 'check' : 'plus'" />
                 {{ findSame(b) ? t(findSame(b).status) : adding.has(b.key) ? t('adding') : t('toShelf') }}
@@ -116,7 +116,7 @@ function saveManual(data) {
             </div>
           </li>
         </TransitionGroup>
-        <p v-if="message" class="max-w-[560px] text-lg leading-normal font-normal">{{ message }}</p>
+        <p v-if="message" class="max-w-140 text-lg leading-normal font-normal">{{ message }}</p>
       </div>
 
       <footer class="pt-3.5 pr-15 pb-6.5 pl-11.5 max-lg:pl-5.5 max-sm:px-1 max-sm:pt-2 max-sm:pb-3.5">

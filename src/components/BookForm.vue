@@ -48,10 +48,10 @@ function save() {
 <template>
   <form class="flex h-full flex-col" novalidate @submit.prevent="save">
     <div
-      class="grid min-h-0 flex-1 grid-cols-[220px_minmax(0,1fr)] content-start gap-x-11 gap-y-7 overflow-auto px-15 pt-10 pb-6 max-lg:grid-cols-[170px_minmax(0,1fr)] max-lg:gap-x-7 max-lg:px-9 max-sm:grid-cols-1 max-sm:px-4.5 max-sm:py-5"
+      class="grid min-h-0 flex-1 grid-cols-aside content-start gap-x-11 gap-y-7 overflow-auto px-15 pt-10 pb-6 max-lg:gap-x-7 max-lg:px-9 max-sm:grid-cols-1 max-sm:px-4.5 max-sm:py-5"
     >
       <h2 class="panel-title col-span-full">{{ heading }}</h2>
-      <div class="flex flex-col items-start gap-3.5 max-sm:w-[130px]">
+      <div class="flex w-55 flex-col items-start gap-3.5 max-lg:w-42 max-sm:w-32">
         <BookCover :book="preview" />
         <button type="button" class="btn-outline max-sm:px-2.5" @click="file.click()">{{ t('pickImage') }}</button>
         <button v-if="form.cover" type="button" class="text-base underline underline-offset-3" @click="form.cover = ''">{{ t('noImage') }}</button>
@@ -63,8 +63,8 @@ function save() {
           {{ t('author') }}
           <input v-model="form.author" class="field-input" autocomplete="off" :placeholder="t('authorHint')" />
         </label>
-        <div class="grid grid-cols-[1fr_120px] gap-4">
-          <label class="field">
+        <div class="flex gap-4">
+          <label class="field min-w-0 flex-1">
             {{ t('genre') }}
             <select v-model="form.genre" class="field-input">
               <option value="">{{ t('noGenre') }}</option>
@@ -72,7 +72,7 @@ function save() {
               <option v-for="g in GENRES" :key="g" :value="g">{{ genreName(g) }}</option>
             </select>
           </label>
-          <label class="field">{{ t('year') }}<input v-model="form.year" class="field-input" inputmode="numeric" maxlength="4" autocomplete="off" /></label>
+          <label class="field w-30">{{ t('year') }}<input v-model="form.year" class="field-input" inputmode="numeric" maxlength="4" autocomplete="off" /></label>
         </div>
         <label class="field">{{ t('about') }}<textarea v-model="form.about" class="field-input resize-y leading-normal font-normal" rows="5"></textarea></label>
         <label class="field">{{ t('coverLink') }}<input v-model="link" class="field-input" type="url" placeholder="https://" autocomplete="off" /></label>

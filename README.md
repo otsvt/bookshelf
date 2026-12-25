@@ -1,34 +1,30 @@
 # Bookshelf
 
-A personal bookshelf built with Vue 3: Reading, Want to read, Finished. The interface is in English and Russian.
+Personal bookshelf with drag-and-drop reading lists, catalog search and illustrated covers.
 
-## Getting started
+<!-- **Live Demo:** https:// -->
 
-```
-npm install
-npm run dev
-```
+![Bookshelf preview](public/preview.jpg)
 
-Opens at http://localhost:5180. The port is fixed because the browser stores books separately for each address.
+## About
 
-## Where books are stored
+Bookshelf is a personal reading tracker built around a single page.
 
-In the browser (IndexedDB); there is no server database. Every computer and browser has its own shelf. Clearing the site data deletes it, so the "⋯" menu can save the shelf to a file and load it back.
+Books live in three bands: Reading, Want to read and Finished. The same shelf can be narrowed down by genre or author, and a book opens in a panel that slides in from the right. New books come from online catalogs together with their cover, description and genre, and books without a cover get one drawn for them. Everything is stored in the browser, with no account or database.
 
-All storage code is in one file, `src/lib/storage.js`.
+## Features
 
-## Search
+- drag and drop between reading lists
+- genre and author filters, search across the shelf
+- book search in FantLab, Open Library and Google Books
+- manual book cards with generated covers
+- saving the shelf to a file and loading it back
+- English / Russian interface
 
-- FantLab and Open Library work out of the box, no keys needed.
-- Google Books mostly helps with non-fiction and needs a free key. Locally, put it in `.env.local`: `GOOGLE_KEY=...`. On Cloudflare: `npx wrangler secret put GOOGLE_KEY`. The key never reaches the browser: requests go through `worker/google.js`.
+## Tech Stack
 
-## Deploying to Cloudflare
-
-```
-npx wrangler login
-npm run deploy
-```
-
-## Tests
-
-`npm test`
+- Vue 3
+- JavaScript
+- Vite
+- IndexedDB
+- Cloudflare Workers

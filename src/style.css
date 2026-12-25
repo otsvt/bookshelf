@@ -78,6 +78,10 @@
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
   :root {
     @variant max-xl {
       --spacing-side: 32px;

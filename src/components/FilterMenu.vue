@@ -47,7 +47,7 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
     <Transition name="menu">
       <div
         v-if="isOpen" :style="{ '--cols': columns, '--menu-w': `min(${columns * 310}px, 92vw)` }"
-        class="absolute top-full -left-2 z-5 mt-3.5 max-h-menu w-(--menu-w) columns-(--cols) gap-x-5 overflow-auto rounded-xl bg-white p-5.5 shadow-menu max-md:inset-x-side max-md:mt-1.5 max-md:w-auto max-md:columns-1"
+        class="absolute top-full -left-2 z-5 mt-3.5 max-h-menu w-(--menu-w) columns-(--cols) gap-x-5 scrollbar-inset overflow-auto rounded-xl bg-white p-5.5 shadow-menu max-md:inset-x-side max-md:mt-1.5 max-md:w-auto max-md:columns-1"
       >
         <button
           v-for="i in items" :key="i.value"

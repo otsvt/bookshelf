@@ -6,6 +6,8 @@ import { authors, books, filter, genres, hasDemo, isFiltered, removeDemo, resetF
 import { genreName, lang, LANGS, setLang, t } from '../lib/i18n.ts'
 import { loadFromFile, saveToFile } from '../lib/backup.ts'
 
+const REPOSITORY = 'https://github.com/otsvt/bookshelf'
+
 const emit = defineEmits<{ add: []; veil: [isShown: boolean] }>()
 const searching = ref(false)
 const more = ref(false)
@@ -116,6 +118,7 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
             <button class="menu-item" :disabled="!books.length" @click="run(saveToFile)"><AppIcon name="save" />{{ t('saveFile') }}</button>
             <button class="menu-item" @click="run(() => picker?.click())"><AppIcon name="load" />{{ t('loadFile') }}</button>
             <button v-if="hasDemo" class="menu-item" @click="run(removeDemo)"><AppIcon name="trash" />{{ t('removeDemo') }}</button>
+            <a class="menu-item" :href="REPOSITORY" target="_blank" rel="noopener" @click="more = false"><AppIcon name="github" />{{ t('sourceCode') }}</a>
             <p class="mt-1.5 border-t border-ink/10 p-3 text-sm font-normal opacity-75">{{ t('storageNote') }}</p>
           </div>
         </Transition>

@@ -32,48 +32,29 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
 </script>
 
 <template>
-  <div ref="root" class="filter">
+  <div ref="root" class="relative max-md:static">
     <button
-      class="chip" :class="{ on: selected, open: isOpen }" :disabled="!items.length"
+      class="chip max-md:max-w-[40vw] max-md:gap-1 max-md:overflow-hidden max-md:px-[9px]"
+      :class="{ 'chip-dark': selected, 'bg-ink/9': isOpen }" :disabled="!items.length"
       :aria-expanded="isOpen" :aria-label="selected ? t('resetFilter', selectedName || selected) : label" @click="toggle"
     >
       {{ selectedName || selected || label }}
-      <AppIcon :name="selected ? 'close' : 'down'" class="mark" />
+      <AppIcon :name="selected ? 'close' : 'down'" class="transition-transform" :class="{ 'rotate-180': isOpen }" />
     </button>
     <Transition name="menu">
-      <div v-if="isOpen" class="menu" :style="{ '--cols': columns }">
-        <button v-for="i in items" :key="i.value" @click="pick(i.value)">
-          <span><b>{{ i.strong }}</b> <i>{{ i.soft }}</i></span>
-          <small v-if="i.count > 1">{{ i.count }}</small>
+      <div
+        v-if="isOpen" :style="{ '--cols': columns }"
+        class="absolute top-[calc(100%+14px)] -left-2 z-5 max-h-[calc(100vh-130px)] w-[min(calc(var(--cols)*310px),92vw)] columns-(--cols) gap-x-5 overflow-auto rounded-[14px] bg-white p-5.5 shadow-menu max-md:inset-x-side max-md:top-[calc(100%+6px)] max-md:w-auto max-md:columns-1"
+      >
+        <button
+          v-for="i in items" :key="i.value"
+          class="flex w-full break-inside-avoid justify-between gap-3 rounded-lg px-3.5 py-2.5 transition-colors hover:bg-mist focus-visible:bg-mist"
+          @click="pick(i.value)"
+        >
+          <span><span class="font-semibold">{{ i.strong }}</span> <span class="font-normal opacity-65">{{ i.soft }}</span></span>
+          <span v-if="i.count > 1" class="opacity-60">{{ i.count }}</span>
         </button>
       </div>
     </Transition>
   </div>
 </template>
-
-<style scoped>
-.filter { position: relative; }
-.open { background: #22302f18; }
-.mark { transition: transform var(--quick); }
-.open .mark { transform: rotate(180deg); }
-.menu {
-  position: absolute; z-index: 5; top: calc(100% + 14px); left: -8px;
-  width: min(calc(var(--cols) * 310px), 92vw); max-height: calc(100vh - 130px); overflow: auto;
-  columns: var(--cols); column-gap: 20px; padding: 22px;
-  background: #fff; border-radius: 14px; box-shadow: 0 20px 60px #1a2a2a50;
-}
-.menu button {
-  display: flex; justify-content: space-between; gap: 12px; width: 100%; break-inside: avoid;
-  padding: 10px 14px; border-radius: 8px; transition: background var(--quick);
-}
-.menu button:hover, .menu button:focus-visible { background: #e1e8e3; }
-b { font-weight: 600; }
-i { font-style: normal; font-weight: 400; opacity: 0.65; }
-small { font-size: inherit; opacity: 0.6; }
-.menu-enter-active, .menu-leave-active { transition: opacity 0.18s ease, transform 0.18s ease; }
-.menu-enter-from, .menu-leave-to { opacity: 0; transform: translateY(-8px); }
-@media (max-width: 860px) {
-  .filter { position: static; }
-  .menu { left: var(--side); right: var(--side); top: calc(100% + 6px); width: auto; columns: 1; }
-}
-</style>

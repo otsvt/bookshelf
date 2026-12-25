@@ -12,6 +12,8 @@ import { t } from './lib/i18n.js'
 import { look } from './lib/look.js'
 import { addDemo, bands, books, filter, ready, start, toast, visible } from './lib/shelf.js'
 
+const HEADING = 'font-display text-[88px]/[0.86] font-black wrap-anywhere max-md:text-[54px]'
+
 const panel = ref(null) // { type: 'book', id } or { type: 'add', query }
 const veil = ref(false)
 const openBook = computed(() => panel.value?.type === 'book' && books.value.find((b) => b.id === panel.value.id))
@@ -36,28 +38,28 @@ onMounted(start)
 
 <template>
   <div :inert="panelOpen">
-    <h1 class="sr">{{ t('appName') }}</h1>
+    <h1 class="sr-only">{{ t('appName') }}</h1>
     <TopBar @add="add()" @veil="veil = $event" />
 
-    <main v-if="ready" :style="{ '--n': Math.max(1, filled) }">
+    <main v-if="ready" class="relative flex min-h-[calc(100vh-var(--spacing-bar))] flex-col" :style="{ '--n': Math.max(1, filled) }">
       <TransitionGroup name="band" @before-leave="pinLeaving">
         <ShelfBand v-for="b in shown" :key="b.id" :band="b" @open="panel = { type: 'book', id: $event }" />
       </TransitionGroup>
 
-      <section v-if="!books.length" class="empty">
-        <h2>{{ t('emptyTitle') }}</h2>
-        <p>{{ t('emptyText') }}</p>
-        <div>
-          <button class="chip solid" @click="add()"><AppIcon name="plus" />{{ t('addFirst') }}</button>
+      <section v-if="!books.length" class="grid justify-items-start gap-5 px-side py-[14vh]">
+        <h2 :class="HEADING">{{ t('emptyTitle') }}</h2>
+        <p class="max-w-[520px] text-xl leading-normal font-normal">{{ t('emptyText') }}</p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button class="chip chip-solid" @click="add()"><AppIcon name="plus" />{{ t('addFirst') }}</button>
           <button class="chip" @click="addDemo">{{ t('showDemo') }}</button>
         </div>
       </section>
-      <section v-else-if="!visible.length" class="empty">
-        <h2>{{ t('notOnShelf') }}</h2>
-        <div><button class="chip solid" @click="add(filter.query)"><AppIcon name="search" />{{ t('searchCatalogs', filter.query.trim()) }}</button></div>
+      <section v-else-if="!visible.length" class="grid justify-items-start gap-5 px-side py-[14vh]">
+        <h2 :class="HEADING">{{ t('notOnShelf') }}</h2>
+        <div class="mt-2"><button class="chip chip-solid" @click="add(filter.query)"><AppIcon name="search" />{{ t('searchCatalogs', filter.query.trim()) }}</button></div>
       </section>
     </main>
-    <Transition name="fade"><div v-if="veil" class="veil"></div></Transition>
+    <Transition name="fade"><div v-if="veil" class="fixed inset-x-0 top-bar bottom-0 z-10 bg-ink/33"></div></Transition>
   </div>
 
   <Transition name="panel">
@@ -70,45 +72,19 @@ onMounted(start)
   </Transition>
 
   <div
-    v-if="drag.book" :ref="setGhost" class="ghost"
+    v-if="drag.book" :ref="setGhost"
+    class="pointer-events-none fixed z-60 transform-[rotate(5deg)] animate-lift drop-shadow-[0_24px_30px_#0005]"
     :style="{ width: `${drag.width}px`, left: `${drag.x}px`, top: `${drag.y}px` }"
   >
     <BookCover :book="drag.book" />
   </div>
 
   <Transition name="toast">
-    <div v-if="toast" :key="toast.key" class="toast" role="status">
+    <div v-if="toast" :key="toast.key" role="status"
+      class="fixed bottom-7 left-1/2 z-70 flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-5 rounded-[10px] bg-ink px-5 py-3.5 text-base text-white shadow-toast"
+    >
       <span>{{ toast.text }}</span>
-      <button v-if="toast.undo" @click="undo">{{ t('undo') }}</button>
+      <button v-if="toast.undo" class="font-semibold underline underline-offset-3" @click="undo">{{ t('undo') }}</button>
     </div>
   </Transition>
 </template>
-
-<style scoped>
-main { position: relative; display: flex; flex-direction: column; min-height: calc(100vh - var(--bar)); }
-.veil { position: fixed; inset: var(--bar) 0 0; z-index: 10; background: var(--veil); }
-.empty { padding: 14vh var(--side); display: grid; gap: 20px; justify-items: start; }
-.empty h2 { font: 900 88px/0.86 var(--display); overflow-wrap: anywhere; }
-.empty p { max-width: 520px; font-size: 20px; font-weight: 400; line-height: 1.5; }
-.empty div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.ghost {
-  position: fixed; z-index: 60; pointer-events: none; transform: rotate(5deg);
-  filter: drop-shadow(0 24px 30px #0005); animation: lift 0.18s ease;
-}
-@keyframes lift { from { transform: none; filter: none; } }
-.toast {
-  position: fixed; z-index: 70; left: 50%; bottom: 28px; transform: translateX(-50%);
-  display: flex; gap: 20px; align-items: center; width: max-content; max-width: calc(100vw - 32px); padding: 14px 20px;
-  background: var(--ink); color: #fff; border-radius: 10px; box-shadow: 0 14px 40px #1a2a2a60; font-size: 16px;
-}
-.toast button { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.toast-enter-active, .toast-leave-active { transition: opacity 0.22s ease, transform 0.22s ease; }
-.toast-enter-from, .toast-leave-to { opacity: 0; transform: translate(-50%, 14px); }
-@media (max-width: 860px) { .empty h2 { font-size: 54px; } }
-</style>
-<style>
-.band-move { transition: transform var(--move); }
-.band-enter-active { transition: opacity 0.25s ease; }
-.band-leave-active { position: absolute !important; width: 100%; transition: opacity 0.12s ease; }
-.band-enter-from, .band-leave-to { opacity: 0; }
-</style>

@@ -46,70 +46,45 @@ function save() {
 </script>
 
 <template>
-  <form class="form" novalidate @submit.prevent="save">
-    <div class="body">
-      <h2>{{ heading }}</h2>
-      <div class="side">
+  <form class="flex h-full flex-col" novalidate @submit.prevent="save">
+    <div
+      class="grid min-h-0 flex-1 grid-cols-[220px_minmax(0,1fr)] content-start gap-x-11 gap-y-7 overflow-auto px-15 pt-10 pb-6 max-lg:grid-cols-[170px_minmax(0,1fr)] max-lg:gap-x-7 max-lg:px-9 max-sm:grid-cols-1 max-sm:px-4.5 max-sm:py-5"
+    >
+      <h2 class="panel-title col-span-full">{{ heading }}</h2>
+      <div class="flex flex-col items-start gap-3.5 max-sm:w-[130px]">
         <BookCover :book="preview" />
-        <button type="button" class="outline" @click="file.click()">{{ t('pickImage') }}</button>
-        <button v-if="form.cover" type="button" class="plain" @click="form.cover = ''">{{ t('noImage') }}</button>
+        <button type="button" class="btn-outline max-sm:px-2.5" @click="file.click()">{{ t('pickImage') }}</button>
+        <button v-if="form.cover" type="button" class="text-base underline underline-offset-3" @click="form.cover = ''">{{ t('noImage') }}</button>
         <input ref="file" type="file" accept="image/*" hidden @change="choose" />
       </div>
-      <div class="fields">
-        <label>{{ t('title') }}<input ref="first" v-model="form.title" autocomplete="off" /></label>
-        <label>{{ t('author') }}<input v-model="form.author" autocomplete="off" :placeholder="t('authorHint')" /></label>
-        <div class="pair">
-          <label>{{ t('genre') }}
-            <select v-model="form.genre">
+      <div class="grid gap-4">
+        <label class="field">{{ t('title') }}<input ref="first" v-model="form.title" class="field-input" autocomplete="off" /></label>
+        <label class="field">
+          {{ t('author') }}
+          <input v-model="form.author" class="field-input" autocomplete="off" :placeholder="t('authorHint')" />
+        </label>
+        <div class="grid grid-cols-[1fr_120px] gap-4">
+          <label class="field">
+            {{ t('genre') }}
+            <select v-model="form.genre" class="field-input">
               <option value="">{{ t('noGenre') }}</option>
               <option v-if="form.genre && !GENRES.includes(form.genre)">{{ form.genre }}</option>
               <option v-for="g in GENRES" :key="g" :value="g">{{ genreName(g) }}</option>
             </select>
           </label>
-          <label>{{ t('year') }}<input v-model="form.year" inputmode="numeric" maxlength="4" autocomplete="off" /></label>
+          <label class="field">{{ t('year') }}<input v-model="form.year" class="field-input" inputmode="numeric" maxlength="4" autocomplete="off" /></label>
         </div>
-        <label>{{ t('about') }}<textarea v-model="form.about" rows="5"></textarea></label>
-        <label>{{ t('coverLink') }}<input v-model="link" type="url" placeholder="https://" autocomplete="off" /></label>
+        <label class="field">{{ t('about') }}<textarea v-model="form.about" class="field-input resize-y leading-normal font-normal" rows="5"></textarea></label>
+        <label class="field">{{ t('coverLink') }}<input v-model="link" class="field-input" type="url" placeholder="https://" autocomplete="off" /></label>
       </div>
     </div>
-    <footer>
+    <footer class="grid gap-4 px-15 pt-4.5 pb-7.5 max-lg:px-9 max-sm:px-4.5 max-sm:pt-3.5 max-sm:pb-4.5">
       <slot />
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
-      <div class="actions">
-        <button class="chip solid"><AppIcon name="check" />{{ action }}</button>
+      <p v-if="error" class="text-danger" role="alert">{{ error }}</p>
+      <div class="flex gap-2">
+        <button class="chip chip-solid"><AppIcon name="check" />{{ action }}</button>
         <button type="button" class="chip" @click="emit('cancel')">{{ t('cancel') }}</button>
       </div>
     </footer>
   </form>
 </template>
-
-<style scoped>
-.form { display: flex; flex-direction: column; height: 100%; }
-.body {
-  flex: 1; min-height: 0; overflow: auto; padding: 40px 60px 24px;
-  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px 44px; align-content: start;
-}
-h2 { grid-column: 1 / -1; padding-right: 60px; font: 900 64px/0.9 var(--display); }
-.side { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.plain { text-decoration: underline; text-underline-offset: 3px; font-size: 16px; }
-.fields { display: grid; gap: 16px; }
-label { display: grid; gap: 6px; font-size: 15px; }
-input, select, textarea {
-  width: 100%; padding: 11px 13px; border: 1.5px solid transparent; border-radius: 8px; background: #ffffffb0; font-size: 17px;
-  transition: border-color var(--quick), background var(--quick);
-}
-textarea { resize: vertical; font-weight: 400; line-height: 1.5; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); background: #fff; }
-.pair { display: grid; grid-template-columns: 1fr 120px; gap: 16px; }
-footer { padding: 18px 60px 30px; display: grid; gap: 16px; }
-.actions { display: flex; gap: 8px; }
-.error { color: var(--danger); }
-@media (max-width: 1100px) { .body { grid-template-columns: 170px minmax(0, 1fr); padding-inline: 36px; gap: 28px; } footer { padding-inline: 36px; } }
-@media (max-width: 700px) {
-  .body { grid-template-columns: 1fr; padding: 20px 18px; }
-  h2 { font-size: 46px; }
-  .side { width: 130px; }
-  .side .outline { padding-inline: 10px; }
-  footer { padding: 14px 18px 18px; }
-}
-</style>

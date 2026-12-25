@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import BookCover from './BookCover.vue'
 import BookForm from './BookForm.vue'
@@ -18,6 +18,10 @@ const state = ref('idle') // idle | loading | done | failed
 const adding = reactive(new Set())
 const manual = ref(false)
 const input = ref(null)
+const message = computed(() => {
+  if (state.value === 'failed') return t('catalogsDown')
+  return state.value === 'done' && !found.value.length ? t('nothingFound') : ''
+})
 let request, timer
 
 function search() {
@@ -70,65 +74,54 @@ function saveManual(data) {
     <BookForm v-if="manual" :heading="t('newBook')" :action="t('putOnShelf')" :initial="{ title: query }" @save="saveManual" @cancel="manual = false">
       <StatusSwitch v-model="status" />
     </BookForm>
-    <div v-else class="add">
-      <header>
-        <h2>{{ t('addBook') }}</h2>
-        <label class="search">
-          <AppIcon name="search" /><span class="sr">{{ t('query') }}</span>
-          <input ref="input" v-model="query" :placeholder="t('query')" autocomplete="off" />
-          <i v-if="state === 'loading'" class="spin" :aria-label="t('searching')"></i>
+    <div v-else class="flex h-full flex-col">
+      <header class="grid gap-4.5 px-15 pt-10 pb-5.5 max-lg:px-9 max-sm:px-4.5 max-sm:pt-5 max-sm:pb-4">
+        <h2 class="panel-title">{{ t('addBook') }}</h2>
+        <label
+          class="flex items-center gap-3 rounded-[10px] border-[1.5px] border-transparent bg-white px-4 transition-colors focus-within:border-ink"
+        >
+          <AppIcon name="search" /><span class="sr-only">{{ t('query') }}</span>
+          <input
+            ref="input" v-model="query" class="min-w-0 flex-1 py-[15px] text-[19px] outline-none"
+            :placeholder="t('query')" autocomplete="off"
+          />
+          <span
+            v-if="state === 'loading'" class="size-5 animate-spin rounded-full border-2 border-ink/20 border-t-ink"
+            role="status" :aria-label="t('searching')"
+          ></span>
         </label>
         <StatusSwitch v-model="status" />
       </header>
 
-      <div class="results" aria-live="polite">
-        <TransitionGroup name="found" tag="ul">
-          <li v-for="b in found" :key="b.key">
-            <div class="mini"><BookCover :book="{ ...b, cover: b.thumb }" /></div>
-            <div class="text">
-              <h3 :lang="langOf(b)" :title="b.title">{{ b.title }}</h3>
-              <p>{{ b.author }}<template v-if="b.year">, {{ b.year }}</template></p>
-              <button class="outline" :disabled="adding.has(b.key) || !!findSame(b)" @click="add(b)">
+      <div class="min-h-0 flex-1 overflow-auto px-15 pt-2 pb-5 max-lg:px-9 max-sm:px-4.5" aria-live="polite">
+        <TransitionGroup
+          name="found" tag="ul"
+          class="grid grid-cols-[repeat(auto-fill,minmax(330px,1fr))] gap-x-8 gap-y-6.5 max-sm:grid-cols-1"
+        >
+          <li v-for="b in found" :key="b.key" class="flex min-w-0 gap-4.5">
+            <div class="w-24 flex-none"><BookCover :book="{ ...b, cover: b.thumb }" /></div>
+            <!-- mt-auto keeps the button level with the bottom of the cover, however long the title is -->
+            <div class="flex min-w-0 flex-1 flex-col">
+              <h3
+                class="line-clamp-2 pb-0.5 font-display text-[27px]/[0.95] font-black wrap-anywhere"
+                :lang="langOf(b)" :title="b.title"
+              >
+                {{ b.title }}
+              </h3>
+              <p class="mt-1 line-clamp-2 text-[15px] font-normal">{{ b.author }}<template v-if="b.year">, {{ b.year }}</template></p>
+              <button class="btn-outline mt-auto" :disabled="adding.has(b.key) || !!findSame(b)" @click="add(b)">
                 <AppIcon :name="findSame(b) ? 'check' : 'plus'" />
                 {{ findSame(b) ? t(findSame(b).status) : adding.has(b.key) ? t('adding') : t('toShelf') }}
               </button>
             </div>
           </li>
         </TransitionGroup>
-        <p v-if="state === 'done' && !found.length" class="note">{{ t('nothingFound') }}</p>
-        <p v-if="state === 'failed'" class="note">{{ t('catalogsDown') }}</p>
+        <p v-if="message" class="max-w-[560px] text-lg leading-normal font-normal">{{ message }}</p>
       </div>
 
-      <footer>
-        <button class="chip" :class="{ solid: !found.length && (state === 'done' || state === 'failed') }" @click="manual = true"><AppIcon name="edit" />{{ t('fillMyself') }}</button>
+      <footer class="pt-3.5 pr-15 pb-6.5 pl-11.5 max-lg:pl-5.5 max-sm:px-1 max-sm:pt-2 max-sm:pb-3.5">
+        <button class="chip" :class="{ 'chip-solid': message }" @click="manual = true"><AppIcon name="edit" />{{ t('fillMyself') }}</button>
       </footer>
     </div>
   </Transition>
 </template>
-
-<style scoped>
-.add { display: flex; flex-direction: column; height: 100%; }
-header { padding: 40px 60px 22px; display: grid; gap: 18px; }
-h2 { padding-right: 60px; font: 900 64px/0.9 var(--display); }
-.search { display: flex; align-items: center; gap: 12px; padding: 0 16px; border-radius: 10px; background: #fff; border: 1.5px solid transparent; transition: border-color var(--quick); }
-.search:focus-within { border-color: var(--ink); }
-.search input { flex: 1; min-width: 0; padding: 15px 0; border: 0; background: none; outline: none; font-size: 19px; }
-.spin { width: 20px; height: 20px; border: 2px solid #22302f33; border-top-color: var(--ink); border-radius: 50%; animation: spin 0.8s linear infinite; }
-@keyframes spin { to { transform: rotate(1turn); } }
-.results { flex: 1; min-height: 0; overflow: auto; padding: 8px 60px 20px; }
-ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 26px 32px; }
-li { display: flex; gap: 18px; min-width: 0; }
-.mini { flex: none; width: 96px; }
-/* The button lines up with the bottom of the cover, however long the title is. */
-.text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-h3 { font: 900 27px/0.95 var(--display); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; padding-bottom: 2px; }
-.text p { margin-top: 4px; font-size: 15px; font-weight: 400; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.text .outline { margin-top: auto; }
-.note { max-width: 560px; font-size: 18px; font-weight: 400; line-height: 1.5; }
-footer { padding: 14px 60px 26px 46px; }
-.found-enter-active { transition: opacity 0.25s ease, transform 0.25s ease; }
-.found-enter-from { opacity: 0; transform: translateY(8px); }
-.found-move { transition: transform var(--move); }
-@media (max-width: 1100px) { header, .results { padding-inline: 36px; } footer { padding-left: 22px; } }
-@media (max-width: 700px) { header { padding: 20px 18px 16px; } h2 { font-size: 46px; } .results { padding-inline: 18px; } ul { grid-template-columns: 1fr; } footer { padding: 8px 4px 14px; } }
-</style>

@@ -1,63 +1,152 @@
-:root {
-  --ink: #22302f;
-  --paper: #eef0ec;
-  --band-now: #c5d0cb;
-  --band-want: #eef0ec;
-  --band-read: #d9d9cf;
-  --band-target: #cbd8c9;
-  --target: #4f6f58;
-  --danger: #8a332d;
-  --veil: #22302f55;
-  --display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
-  --text: 'Golos Text Variable', system-ui, sans-serif;
-  --side: 48px;
-  --label: 372px;
-  --bar: 84px;
-  /* Every transition takes its duration and easing from here. */
-  --quick: 0.16s ease;
-  --move: 0.3s cubic-bezier(0.22, 0.8, 0.24, 1);
+@import 'tailwindcss';
+@import './transitions.css';
+
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-xs: 561px;
+  --breakpoint-sm: 701px;
+  --breakpoint-md: 861px;
+  --breakpoint-lg: 1101px;
+  --breakpoint-xl: 1201px;
+
+  --color-ink: #22302f;
+  --color-ink-light: #34474a;
+  --color-paper: #eef0ec;
+  --color-mist: #e1e8e3;
+  --color-danger: #8a332d;
+  --color-band-now: #c5d0cb;
+  --color-band-want: #eef0ec;
+  --color-band-read: #d9d9cf;
+  --color-band-target: #cbd8c9;
+  --color-target: #4f6f58;
+
+  --font-sans: 'Golos Text Variable', system-ui, sans-serif;
+  --font-display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+
+  --text-sm: 14px;
+  --text-sm--line-height: 1.4;
+  --text-base: 16px;
+  --text-base--line-height: 1.4;
+  --text-lg: 18px;
+  --text-lg--line-height: 1.4;
+  --text-xl: 20px;
+  --text-xl--line-height: 1.4;
+
+  /* Page side padding, band heading column and top bar height. */
+  --spacing-side: 48px;
+  --spacing-label: 372px;
+  --spacing-bar: 84px;
+
+  --shadow-cover: 0 1px 2px #0003, 0 8px 18px #0002;
+  --shadow-menu: 0 20px 60px #1a2a2a50;
+  --shadow-panel: -20px 0 60px #1a2a2a40;
+  --shadow-toast: 0 14px 40px #1a2a2a60;
+
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: ease;
+
+  --animate-lift: lift 0.18s ease;
+  @keyframes lift {
+    from {
+      transform: none;
+      filter: none;
+    }
+  }
 }
-@media (max-width: 1200px) { :root { --side: 32px; --label: 290px; } }
-@media (max-width: 860px) { :root { --side: 18px; --bar: 104px; } }
 
-*, *::before, *::after { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 500 17px/1.4 var(--text);
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  :root {
+    @variant max-xl {
+      --spacing-side: 32px;
+      --spacing-label: 290px;
+    }
+    @variant max-md {
+      --spacing-side: 18px;
+      --spacing-bar: 104px;
+    }
+  }
+
+  body {
+    @apply bg-paper font-sans text-[17px]/[1.4] font-medium text-ink antialiased;
+  }
+
+  button {
+    @apply cursor-pointer;
+    text-align: inherit;
+  }
+
+  ::placeholder {
+    color: #757575;
+  }
+
+  :focus-visible {
+    @apply outline-[2.5px] outline-offset-3 outline-target;
+  }
 }
-h1, h2, h3, p { margin: 0; }
-button, input, select, textarea { font: inherit; color: inherit; }
-button { border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; }
-:focus-visible { outline: 2.5px solid var(--target); outline-offset: 3px; }
 
-.chip {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 8px 14px; border-radius: 8px; white-space: nowrap;
-  transition: background var(--quick), color var(--quick), opacity var(--quick);
+@layer components {
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-lg px-3.5 py-2 whitespace-nowrap transition hover:bg-ink/8 disabled:cursor-default disabled:opacity-50;
+  }
+
+  .chip-dark {
+    @apply bg-ink text-white hover:bg-ink-light;
+  }
+
+  .chip-solid {
+    @apply bg-ink px-4.5 py-3 text-white hover:bg-ink-light;
+  }
+
+  .btn-outline {
+    @apply inline-flex w-max items-center gap-2 rounded-lg border-[1.5px] border-current px-3.5 py-[7px] text-base whitespace-nowrap transition enabled:hover:bg-ink enabled:hover:text-white disabled:cursor-default disabled:border-transparent disabled:px-0 disabled:opacity-70;
+  }
+
+  .menu-item {
+    @apply flex w-full items-center gap-3 rounded-lg px-3 py-[11px] transition-colors enabled:hover:bg-mist disabled:cursor-default disabled:opacity-45;
+  }
+
+  .panel-title {
+    @apply pr-15 font-display text-[64px]/[0.9] font-black max-sm:text-[46px];
+  }
+
+  .field {
+    @apply grid gap-1.5 text-[15px];
+  }
+
+  .field-input {
+    @apply w-full rounded-lg border-[1.5px] border-transparent bg-white/69 px-[13px] py-[11px] text-[17px] transition-colors focus:border-ink focus:bg-white focus:outline-none;
+  }
+
+  /* Cover height: --n visible bands share the screen, but covers never get too small or too large. */
+  .band {
+    --pad: 29px;
+    --inset: 0px;
+    --cover-h: clamp(224px, calc((100vh - var(--spacing-bar)) / var(--n, 3) - var(--pad) * 2 - var(--inset)), 372px);
+
+    @variant max-md {
+      --pad: 14px;
+      --cover-h: 200px;
+    }
+  }
+
+  .band-now {
+    --inset: 14px;
+  }
+
+  .band-vacant {
+    --cover-h: 70px;
+
+    @variant max-md {
+      --cover-h: 20px;
+    }
+  }
 }
-.chip:hover { background: #22302f14; }
-.chip.on { background: var(--ink); color: #fff; }
-.chip.solid { background: var(--ink); color: #fff; padding: 12px 18px; }
-.chip.solid:hover, .chip.on:hover { background: #34474a; }
-.chip:disabled { opacity: 0.5; cursor: default; }
-
-.outline {
-  display: inline-flex; align-items: center; gap: 8px; width: max-content;
-  padding: 7px 14px; border: 1.5px solid currentColor; border-radius: 8px;
-  font-size: 16px; white-space: nowrap;
-  transition: background var(--quick), color var(--quick), opacity var(--quick);
-}
-.outline:hover:not(:disabled) { background: var(--ink); color: #fff; }
-.outline:disabled { border-color: transparent; padding-inline: 0; opacity: 0.7; cursor: default; }
-
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-
-.fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

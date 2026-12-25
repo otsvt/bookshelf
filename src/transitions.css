@@ -1,0 +1,82 @@
+/* Classes for Vue <Transition> and <TransitionGroup>. Not in a layer, so they win over utilities. */
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.menu-enter-active,
+.menu-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.menu-enter-from,
+.menu-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition: opacity 0.22s ease, translate 0.22s ease;
+}
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  translate: -50% 14px;
+}
+
+.panel-enter-active,
+.panel-enter-active .panel-veil,
+.panel-enter-active .panel-body {
+  transition: opacity 0.3s ease, transform 0.32s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.panel-leave-active,
+.panel-leave-active .panel-veil,
+.panel-leave-active .panel-body {
+  transition: opacity 0.24s ease, transform 0.24s ease-in;
+}
+.panel-enter-from .panel-veil,
+.panel-leave-to .panel-veil {
+  opacity: 0;
+}
+.panel-enter-from .panel-body,
+.panel-leave-to .panel-body {
+  transform: translateX(102%);
+}
+
+.book-move,
+.band-move,
+.found-move {
+  transition: transform 0.3s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.book-enter-active,
+.band-enter-active {
+  transition: opacity 0.28s ease;
+}
+.book-leave-active,
+.band-leave-active {
+  position: absolute;
+  transition: opacity 0.14s ease;
+}
+.band-leave-active {
+  width: 100%;
+}
+.book-enter-from,
+.book-leave-to,
+.band-enter-from,
+.band-leave-to {
+  opacity: 0;
+}
+
+.found-enter-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.found-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}

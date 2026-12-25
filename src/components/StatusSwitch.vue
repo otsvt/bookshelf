@@ -6,27 +6,17 @@ const model = defineModel({ type: String })
 </script>
 
 <template>
-  <div class="switch" role="radiogroup" :aria-label="t('shelf')">
+  <div
+    class="flex w-max max-w-full gap-1 rounded-xl bg-ink/8 p-[5px] max-xs:w-full"
+    role="radiogroup" :aria-label="t('shelf')"
+  >
     <button
-      v-for="s in STATUSES" :key="s.id" type="button" role="radio"
-      :aria-checked="model === s.id" :class="{ on: model === s.id }" @click="model = s.id"
+      v-for="s in STATUSES" :key="s.id" type="button" role="radio" :aria-checked="model === s.id"
+      class="flex items-center gap-2.5 rounded-lg px-4.5 py-[11px] whitespace-nowrap transition-colors max-xs:flex-auto max-xs:justify-center max-xs:px-2 max-xs:py-2.5 max-xs:text-sm"
+      :class="model === s.id ? 'bg-ink text-white' : 'hover:bg-ink/8'"
+      @click="model = s.id"
     >
-      <AppIcon :name="s.icon" />{{ t(s.id) }}
+      <AppIcon :name="s.icon" class="max-xs:hidden" />{{ t(s.id) }}
     </button>
   </div>
 </template>
-
-<style scoped>
-.switch { display: flex; gap: 4px; width: max-content; max-width: 100%; padding: 5px; border-radius: 12px; background: #22302f14; }
-button {
-  display: flex; align-items: center; gap: 10px; padding: 11px 18px; border-radius: 8px; white-space: nowrap;
-  transition: background var(--quick), color var(--quick);
-}
-button:hover:not(.on) { background: #22302f14; }
-.on { background: var(--ink); color: #fff; }
-@media (max-width: 560px) {
-  .switch { width: 100%; }
-  button { flex: 1 1 auto; justify-content: center; padding: 10px 8px; font-size: 14px; }
-  button .icon { display: none; }
-}
-</style>

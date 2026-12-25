@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Band } from '../types.ts'
 import AppIcon from './AppIcon.vue'
 import BookCover from './BookCover.vue'
+import FittedText from './FittedText.vue'
 import { drag, startDrag, usePinned } from '../lib/drag.ts'
 import { fitTitle } from '../lib/look.ts'
 import { t } from '../lib/i18n.ts'
@@ -84,7 +85,7 @@ watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
               :class="single ? 'ml-3.5 w-about max-md:w-52' : 'w-46'"
             >
               <h3
-                class="line-clamp-4 shrink-0 pb-1 font-display leading-display font-black wrap-anywhere"
+                class="line-clamp-4 shrink-0 pb-1 max-md:line-clamp-3 font-display leading-display font-black wrap-anywhere"
                 :class="{ 'max-md:text-4xl!': single }"
                 :lang="langOf(b)" :title="b.title"
                 :style="{ fontSize: `${fitTitle(b.title, single ? { max: 58, width: 620 } : { max: 40, width: 182 })}px` }"
@@ -92,7 +93,7 @@ watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
                 {{ b.title }}
               </h3>
               <p class="mt-2 line-clamp-2 shrink-0" :class="{ 'text-xl': single }">{{ b.author }}</p>
-              <p v-if="single && b.about" class="mt-2.5 mb-3.5 line-clamp-3 min-h-0 leading-normal font-normal">{{ b.about }}</p>
+              <FittedText v-if="single && b.about" class="my-2 leading-normal font-normal" :text="b.about" :max="3" />
               <button class="btn-outline mt-auto shrink-0" @click="moveBook(b.id, 'read', { undo: true })">
                 <AppIcon name="check" />{{ t('done') }}
               </button>

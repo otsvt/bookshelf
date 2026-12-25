@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { genreFromCategories, genreFromFantlab } from '../src/lib/genres.js'
 import { authorsOf, norm, plural, sameBook, splitName } from '../src/lib/text.js'
-import { merge, relevant } from '../src/lib/search.js'
+import { merge, rank, relevant } from '../src/lib/search.js'
 import { GENRES } from '../src/lib/genres.js'
 import { GENRES_EN, messages } from '../src/lib/i18n.js'
 import { googleSearch } from '../worker/google.js'
@@ -34,9 +34,21 @@ test('genres are reduced to a short list', () => {
 test('unrelated results are dropped and duplicates merged', () => {
   assert.ok(!relevant({ title: 'Нацистские врачи', author: 'Х' }, 'Анатомия государства'))
   assert.ok(relevant({ title: 'Чемодан', author: 'Сергей Довлатов' }, 'довлатова чемодан'))
+  assert.ok(!relevant({ title: 'Уроки сельской экономики', author: 'К' }, 'Анатомия государства'))
+  assert.ok(!relevant({ title: 'Русское государственное право', author: 'К' }, 'Анатомия государства'))
+  assert.ok(relevant({ title: 'Заповедник', author: 'Sergei Dovlatov' }, 'Довлатов Заповедник'))
   const [b, ...rest] = merge([[{ title: 'Зона', author: 'Д', cover: '' }], [{ title: 'зона', author: 'д', cover: 'x' }]])
   assert.equal(rest.length, 0)
   assert.equal(b.cover, 'x')
+})
+test('better matches come first, then covers, then known authors', () => {
+  const books = [
+    { title: 'Дорога к свободе', author: 'Б', cover: 'x' },
+    { title: 'Дорога к рабству', author: '', cover: '' },
+    { title: 'Дорога к рабству', author: 'Хайек', cover: '' },
+    { title: 'Дорога к рабству', author: 'Хайек', cover: 'x' },
+  ]
+  assert.deepEqual(rank(books, 'дорога к рабству'), [books[3], books[2], books[1], books[0]])
 })
 test('Google is silently off without a key, other sites are refused', async () => {
   const ask = (h) => googleSearch(new Request('http://x/api/google?q=a', { headers: h }), '')

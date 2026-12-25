@@ -108,7 +108,7 @@ function saveManual(data) {
               >
                 {{ b.title }}
               </h3>
-              <p class="mt-1 line-clamp-2 text-[15px] font-normal">{{ b.author }}<template v-if="b.year">, {{ b.year }}</template></p>
+              <p class="mt-1 line-clamp-2 text-[15px] font-normal">{{ [b.author, b.year].filter(Boolean).join(', ') }}</p>
               <button class="btn-outline mt-auto" :disabled="adding.has(b.key) || !!findSame(b)" @click="add(b)">
                 <AppIcon :name="findSame(b) ? 'check' : 'plus'" />
                 {{ findSame(b) ? t(findSame(b).status) : adding.has(b.key) ? t('adding') : t('toShelf') }}

@@ -109,7 +109,7 @@ async function openLibrary(q, signal) {
 async function google(q, signal) {
   const { items = [] } = await get(`/api/google?q=${encodeURIComponent(q)}`, signal)
   return items
-    .filter((v) => v.title && v.authors.length)
+    .filter((v) => v.title)
     .map((v) => {
       const cover = v.cover.replace(/^http:/, 'https:').replace('&edge=curl', '')
       return {
@@ -125,13 +125,31 @@ async function google(q, signal) {
     })
 }
 
-/** Catalogs often return unrelated books. Keep those matching at least half of the query words. */
-export function relevant(book, q) {
-  const stem = (w) => w.slice(0, Math.max(3, w.length - 2))
-  const words = norm(q).split(' ').filter((w) => w.length > 2)
-  if (!words.length) return true
+const stem = (w) => w.slice(0, Math.max(3, w.length - 2))
+const wordsOf = (s) => norm(s).split(' ').filter((w) => w.length > 2)
+
+/** Share of the query words found in the title and author, from 0 to 1. */
+function matchShare(book, q) {
+  const words = wordsOf(q)
+  if (!words.length) return 1
   const text = norm(`${book.title} ${book.author}`)
-  return words.filter((w) => text.includes(stem(w))).length * 2 >= words.length
+  return words.filter((w) => text.includes(stem(w))).length / words.length
+}
+
+/**
+ * Catalogs often return unrelated books. Keep those matching two thirds of the query words.
+ * A title fully named in the query is kept too: the author may be spelled in another alphabet there.
+ */
+export function relevant(book, q) {
+  if (matchShare(book, q) >= 0.66) return true
+  const title = wordsOf(book.title)
+  return title.length > 0 && title.every((w) => norm(q).includes(stem(w)))
+}
+
+/** Better matches first, then books with a cover, then books with an author. Otherwise catalog order stays. */
+export function rank(books, q) {
+  const score = (b) => matchShare(b, q) * 100 + (b.cover ? 2 : 0) + (b.author ? 1 : 0)
+  return books.map((b) => [score(b), b]).sort((a, b) => b[0] - a[0]).map(([, b]) => b)
 }
 
 /** The same book from several catalogs: fill the first match in with data from the others. */
@@ -153,7 +171,7 @@ export async function searchCatalogs(q, signal, onUpdate) {
   const push = (i) => (found) => {
     if (signal.aborted) return
     lists[i] = isbn ? found : found.filter((b) => relevant(b, q))
-    onUpdate(merge(lists).slice(0, 24))
+    onUpdate(rank(merge(lists), isbn ? '' : q).slice(0, 24))
   }
   const sources = isbn
     ? [fantlabIsbn(isbn, signal), google(`isbn:${isbn}`, signal), openLibrary(`isbn:${isbn}`, signal)]

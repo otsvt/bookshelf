@@ -33,7 +33,7 @@ function remove() {
       <div
         class="grid min-h-0 flex-1 grid-cols-aside content-start gap-12.5 overflow-auto px-15 pt-26 pb-8 max-lg:gap-8 max-lg:px-9 max-sm:grid-cols-1 max-sm:gap-5.5 max-sm:px-4.5 max-sm:py-7"
       >
-        <div class="w-cover max-sm:w-1/2"><BookCover :book="book" /></div>
+        <div class="sticky top-0 w-cover self-start max-sm:static max-sm:w-1/2"><BookCover :book="book" /></div>
         <div>
           <p class="text-xl">{{ book.author }}</p>
           <h2

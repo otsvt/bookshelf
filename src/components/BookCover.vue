@@ -4,7 +4,7 @@ import type { CoverBook } from '../types.ts'
 import { fitTitle, look } from '../lib/look.ts'
 import { langOf } from '../lib/text.ts'
 
-const props = defineProps<{ book: CoverBook }>()
+const props = defineProps<{ book: CoverBook; lazy?: boolean }>()
 const broken = ref(false)
 watch(() => props.book.cover, () => { broken.value = false })
 
@@ -19,7 +19,7 @@ const size = computed(() => fitTitle(props.book.title, { max: 21, width: 86 }))
   >
     <img
       v-if="book.cover && !broken" class="size-full object-cover"
-      :src="book.cover" alt="" draggable="false" referrerpolicy="no-referrer" @error="broken = true"
+      :src="book.cover" :loading="lazy ? 'lazy' : undefined" alt="" draggable="false" referrerpolicy="no-referrer" @error="broken = true"
     />
     <div v-else-if="view.svg" class="size-full *:size-full" v-html="view.svg"></div>
     <template v-else>

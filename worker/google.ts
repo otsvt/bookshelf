@@ -28,6 +28,8 @@ interface Volumes {
   }[]
 }
 
+const PAGE = 20
+
 const json = (data: GoogleAnswer, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -41,11 +43,15 @@ export async function googleSearch(request: Request, key?: string): Promise<Resp
   const site = request.headers.get('sec-fetch-site')
   if (site && site !== 'same-origin') return json({ items: [] }, 403)
 
-  const q = new URL(request.url).searchParams.get('q')?.trim().slice(0, 200)
+  const params = new URL(request.url).searchParams
+  const q = params.get('q')?.trim().slice(0, 200)
+  const page = Math.min(Math.max(Math.trunc(Number(params.get('page'))) || 0, 0), 20)
   if (!key || !q) return json({ items: [], disabled: !key })
 
   const url = new URL('https://www.googleapis.com/books/v1/volumes')
-  url.search = new URLSearchParams({ q, maxResults: '12', printType: 'books', key }).toString()
+  url.search = new URLSearchParams({
+    q, maxResults: `${PAGE}`, startIndex: `${page * PAGE}`, printType: 'books', key,
+  }).toString()
 
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(8000) })

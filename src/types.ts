@@ -23,6 +23,7 @@ export interface FoundBook extends BookData {
   key: string
   thumb: string
   fantlab?: number
+  votes?: number
 }
 
 export interface FilterItem {

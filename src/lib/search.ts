@@ -1,7 +1,7 @@
 import type { GoogleAnswer } from '../../worker/google.ts'
 import type { BookData, FoundBook } from '../types.ts'
 import { genreFromCategories, genreFromFantlab, type FantlabGenres } from './genres.ts'
-import { norm, plain, sameBook } from './text.ts'
+import { authorsOf, norm, plain } from './text.ts'
 
 interface FantlabMatch {
   work_id: number
@@ -66,27 +66,24 @@ function fl<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 const BOOK_KINDS = /роман|повест|сборник|цикл|документальн|монограф|антолог|пьес|поэм|сказк|эпопе|комикс|манга|энциклопед|учебн/i
 
-async function fantlab(q: string, signal: AbortSignal, push: (found: FoundBook[]) => void) {
-  const pages = ({ 1: 3, 2: 2 } as Record<number, number>)[q.split(/\s+/).length] ?? 1
-  const all: FantlabMatch[] = []
-  for (let page = 1; page <= pages; page++) {
-    try {
-      const { matches = [] } = await fl<{ matches?: FantlabMatch[] }>(`/search-works?q=${encodeURIComponent(q)}&page=${page}`, signal)
-      all.push(...matches)
-      if (matches.length < 25) break
-      if (page < pages) push(toBooks(all))
-    } catch (e) {
-      if (!all.length) throw e
-      break
-    }
+interface Page {
+  books: FoundBook[]
+  more: boolean
+}
+type NextPage = () => Promise<Page>
+
+function fantlabPages(q: string, signal: AbortSignal): NextPage {
+  let page = 1
+  return async () => {
+    const { matches = [] } = await fl<{ matches?: FantlabMatch[] }>(`/search-works?q=${encodeURIComponent(q)}&page=${page}`, signal)
+    page++
+    return { books: toBooks(matches), more: matches.length === 25 }
   }
-  return toBooks(all)
 }
 
 const toBooks = (matches: FantlabMatch[]): FoundBook[] =>
   matches
     .filter((m) => m.rusname && m.all_autor_rusname && BOOK_KINDS.test(m.name_show_im))
-    .sort((a, b) => (b.markcount ?? 0) - (a.markcount ?? 0))
     .map((m) => {
       const pic = m.pic_edition_id || m.pic_edition_id_auto
       return {
@@ -97,6 +94,7 @@ const toBooks = (matches: FantlabMatch[]): FoundBook[] =>
         year: String(m.year || ''),
         about: '',
         genre: '',
+        votes: m.markcount ?? 0,
         cover: flCover(pic),
         thumb: flCover(pic, 'small'),
       }
@@ -122,10 +120,10 @@ async function fantlabIsbn(isbn: string, signal: AbortSignal): Promise<FoundBook
   )
 }
 
-async function openLibrary(q: string, signal: AbortSignal): Promise<FoundBook[]> {
+async function openLibrary(q: string, signal: AbortSignal, page = 1): Promise<Page> {
   const fields = 'key,title,author_name,cover_i,subject,first_publish_year'
-  const { docs = [] } = await get<{ docs?: OpenLibraryBook[] }>(`https://openlibrary.org/search.json?limit=8&fields=${fields}&q=${encodeURIComponent(q)}`, signal)
-  return docs
+  const { docs = [] } = await get<{ docs?: OpenLibraryBook[] }>(`https://openlibrary.org/search.json?limit=20&page=${page}&fields=${fields}&q=${encodeURIComponent(q)}`, signal)
+  const books = docs
     .filter((d) => d.author_name?.length)
     .map((d) => ({
       key: `ol${d.key}`,
@@ -137,10 +135,20 @@ async function openLibrary(q: string, signal: AbortSignal): Promise<FoundBook[]>
       thumb: olCover(d.cover_i, 'M'),
       genre: genreFromCategories(d.subject ?? [], d.title),
     }))
+  return { books, more: docs.length === 20 }
 }
 
-async function google(q: string, signal: AbortSignal): Promise<FoundBook[]> {
-  const { items = [] } = await get<GoogleAnswer>(`/api/google?q=${encodeURIComponent(q)}`, signal)
+function openLibraryPages(q: string, signal: AbortSignal): NextPage {
+  let page = 1
+  return async () => {
+    const found = await openLibrary(q, signal, page)
+    page++
+    return found
+  }
+}
+
+async function google(q: string, signal: AbortSignal, page = 0): Promise<FoundBook[]> {
+  const { items = [] } = await get<GoogleAnswer>(`/api/google?q=${encodeURIComponent(q)}&page=${page}`, signal)
   return items
     .filter((v) => v.title)
     .map((v) => {
@@ -156,6 +164,30 @@ async function google(q: string, signal: AbortSignal): Promise<FoundBook[]> {
         genre: genreFromCategories(v.categories, v.title),
       }
     })
+}
+
+const GOOGLE_PAGES = 10
+
+function googlePages(q: string, signal: AbortSignal): NextPage {
+  let page = 0
+  let byAuthor = false
+  let closeMatches = false
+  return async () => {
+    const books = await google(byAuthor ? `inauthor:"${q.replaceAll('"', '')}"` : q, signal, page)
+    page++
+    if (byAuthor) {
+      if (books.length || page > 1) return { books, more: books.length > 0 && page < GOOGLE_PAGES }
+      byAuthor = false
+      return { books, more: closeMatches }
+    }
+    closeMatches = books.filter((b) => relevant(b, q)).length * 2 >= books.length && books.length > 0
+    if (page === 1 && books.filter((b) => matchShare({ title: '', author: b.author }, q) === 1).length > 2) {
+      byAuthor = true
+      page = 0
+      return { books, more: true }
+    }
+    return { books, more: closeMatches && page < GOOGLE_PAGES }
+  }
 }
 
 const stem = (w: string) => w.slice(0, Math.max(3, w.length - 2))
@@ -176,37 +208,95 @@ export function relevant(book: Named, q: string) {
   return title.length > 0 && title.every((w) => norm(q).includes(stem(w)))
 }
 
-export function rank<T extends Named & Pick<BookData, 'cover'>>(books: T[], q: string) {
+export function rank<T extends Named & Pick<FoundBook, 'cover' | 'votes'>>(books: T[], q: string) {
   const score = (b: T) => matchShare(b, q) * 100 + (b.cover ? 2 : 0) + (b.author ? 1 : 0)
-  return books.map((b) => [score(b), b] as const).sort((a, b) => b[0] - a[0]).map(([, b]) => b)
+  return books.map((b) => [score(b), b] as const).sort((a, b) => b[0] - a[0] || (b[1].votes ?? 0) - (a[1].votes ?? 0)).map(([, b]) => b)
+}
+
+const surnames = (book: Named) => authorsOf(book).map((a) => norm(a).split(' ').at(-1))
+
+function sameWork(a: Named, b: Named) {
+  if (norm(a.title) !== norm(b.title)) return false
+  return norm(a.author) === norm(b.author) || surnames(a).some((s) => surnames(b).includes(s))
 }
 
 export function merge(lists: FoundBook[][]) {
   const out: FoundBook[] = []
   for (const b of lists.flat()) {
-    const twin = out.find((o) => sameBook(o, b))
+    const twin = out.find((o) => sameWork(o, b))
     if (!twin) out.push({ ...b })
     else for (const k of ['cover', 'thumb', 'about', 'year', 'genre'] as const) twin[k] ||= b[k]
   }
   return out
 }
 
-export async function searchCatalogs(q: string, signal: AbortSignal, onUpdate: (found: FoundBook[]) => void) {
+interface Source {
+  next: NextPage
+  first: number
+  then: number
+  done: boolean
+  failed: boolean
+}
+
+export function searchCatalogs(q: string, signal: AbortSignal) {
   const digits = q.replace(/[\s-]/g, '')
   const isbn = /^(\d{13}|\d{9}[\dXxХх])$/.test(digits) ? digits : ''
-  const lists: FoundBook[][] = [[], [], []]
-  const push = (i: number) => (found: FoundBook[]) => {
-    if (signal.aborted) return
-    lists[i] = isbn ? found : found.filter((b) => relevant(b, q))
-    onUpdate(rank(merge(lists), isbn ? '' : q).slice(0, 24))
-  }
+  const source = (next: NextPage, first = 1, then = 1): Source => ({ next, first, then, done: false, failed: false })
+  const once = (load: () => Promise<FoundBook[]>) => source(async () => ({ books: await load(), more: false }))
   const sources = isbn
-    ? [fantlabIsbn(isbn, signal), google(`isbn:${isbn}`, signal), openLibrary(`isbn:${isbn}`, signal)]
-    : [fantlab(q, signal, push(0)), google(q, signal), openLibrary(q, signal)]
+    ? [
+        once(() => fantlabIsbn(isbn, signal)),
+        once(() => google(`isbn:${isbn}`, signal)),
+        once(async () => (await openLibrary(`isbn:${isbn}`, signal)).books),
+      ]
+    : [
+        source(fantlabPages(q, signal), ({ 1: 3, 2: 2 } as Record<number, number>)[q.split(/\s+/).length] ?? 1, 2),
+        source(googlePages(q, signal)),
+        source(openLibraryPages(q, signal)),
+      ]
+  let shown: FoundBook[] = []
 
-  const results = await Promise.allSettled(sources.map((source, i) => source.then(push(i))))
-  const failed = results.filter((r) => r.status === 'rejected').length
-  return { failed: failed > 1 }
+  async function round(step: 'first' | 'then', onUpdate?: (found: FoundBook[]) => void) {
+    const lists: FoundBook[][] = sources.map(() => [])
+    const found = () => rank(merge(lists), isbn ? '' : q)
+    await Promise.all(
+      sources.map(async (s, i) => {
+        for (let n = 0; n < s[step] && !s.done; n++) {
+          try {
+            const { books, more } = await s.next()
+            if (signal.aborted) return
+            s.failed = false
+            s.done = !more
+            lists[i]!.push(...(isbn ? books : books.filter((b) => relevant(b, q))))
+            onUpdate?.(found())
+          } catch {
+            s.failed = true
+            return
+          }
+        }
+      }),
+    )
+    return found()
+  }
+
+  return {
+    async start(onUpdate: (found: FoundBook[]) => void) {
+      shown = await round('first', onUpdate)
+      return { failed: sources.filter((s) => s.failed).length > 1 }
+    },
+    async more() {
+      const before = shown.length
+      for (let n = 0; n < 3 && shown.length === before; n++) {
+        const left = sources.filter((s) => !s.done)
+        if (!left.length) break
+        shown = merge([shown, await round('then')])
+        if (signal.aborted || left.every((s) => s.failed)) break
+      }
+      const left = sources.filter((s) => !s.done)
+      const added = shown.length > before
+      return { found: shown, failed: !added && left.some((s) => s.failed), end: !left.length || !added }
+    },
+  }
 }
 
 export async function details(found: FoundBook): Promise<BookData> {

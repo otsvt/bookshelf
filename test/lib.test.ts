@@ -3,7 +3,7 @@ import test from 'node:test'
 import { genreFromCategories, genreFromFantlab } from '../src/lib/genres.ts'
 import type { FoundBook } from '../src/types.ts'
 import { authorsOf, norm, plural, sameBook, splitName } from '../src/lib/text.ts'
-import { merge, rank, relevant } from '../src/lib/search.ts'
+import { merge, rank, relevant, searchCatalogs } from '../src/lib/search.ts'
 import { GENRES } from '../src/lib/genres.ts'
 import { GENRES_EN, messages } from '../src/lib/i18n.ts'
 import { googleSearch } from '../worker/google.ts'
@@ -62,4 +62,29 @@ test('Google is silently off without a key, other sites are refused', async () =
 test('both languages are fully translated', () => {
   assert.deepEqual(Object.keys(messages.en).sort(), Object.keys(messages.ru).sort())
   assert.deepEqual(Object.keys(GENRES_EN).sort(), [...GENRES].sort())
+})
+test('more books are appended without moving or repeating the shown ones', async (t) => {
+  const asked: string[] = []
+  t.mock.method(globalThis, 'fetch', async (input: string) => {
+    const url = new URL(input, 'http://x')
+    asked.push(url.search)
+    if (url.pathname !== '/api/google') return Response.json({})
+    const byAuthor = url.searchParams.get('q')?.startsWith('inauthor:')
+    const page = Number(url.searchParams.get('page'))
+    const titles = byAuthor ? [['Книга 1', 'Книга 4'], ['Книга 5'], []][page] : ['Книга 1', 'Книга 2', 'Книга 3']
+    const items = titles?.map((title) => ({ id: title + byAuthor, title, authors: [byAuthor ? 'Виктор О. Пелевин' : 'Виктор Пелевин'], year: '', about: '', categories: [], cover: '' }))
+    return Response.json({ items })
+  })
+  const search = searchCatalogs('пелевин', new AbortController().signal)
+  await search.start(() => {})
+  const titles = async () => {
+    const { found, end } = await search.more()
+    return [found.map((b) => b.title.slice(-1)).join(''), end]
+  }
+  assert.deepEqual(await titles(), ['1234', false])
+  assert.deepEqual(await titles(), ['12345', false])
+  assert.deepEqual(await titles(), ['12345', true])
+  const sent = asked.length
+  await search.more()
+  assert.equal(asked.length, sent)
 })

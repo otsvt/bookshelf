@@ -80,7 +80,7 @@ export function startDrag(e: PointerEvent, book: Book) {
     }
     place()
   }
-  const finish = async (drop: boolean) => {
+  const finish = async (drop: boolean, held = false) => {
     removeEventListener('pointermove', move)
     removeEventListener('pointerup', up)
     removeEventListener('pointercancel', cancel)
@@ -89,8 +89,15 @@ export function startDrag(e: PointerEvent, book: Book) {
     document.documentElement.style.cursor = ''
     if (!active) return
     const swallow = (ev: Event) => { ev.stopPropagation(); ev.preventDefault() }
+    const release = () => {
+      removeEventListener('click', swallow, { capture: true })
+      removeEventListener('pointerdown', release, { capture: true })
+    }
+    const releaseSoon = () => setTimeout(release, 0)
     addEventListener('click', swallow, { capture: true, once: true })
-    setTimeout(() => removeEventListener('click', swallow, { capture: true }), 0)
+    addEventListener('pointerdown', release, { capture: true, once: true })
+    if (held) addEventListener('pointerup', releaseSoon, { once: true })
+    else releaseSoon()
 
     if (drop && drag.over && drag.slot && books.value.some((b) => b.id === book.id)) placeBook(book.id, drag.over, drag.slot)
     Object.assign(drag, { over: '', slot: null, index: -1 })
@@ -102,7 +109,7 @@ export function startDrag(e: PointerEvent, book: Book) {
   const up = () => finish(true)
   const cancel = () => finish(false)
   const key = (ev: KeyboardEvent) => {
-    if (ev.key === 'Escape' && active) cancel()
+    if (ev.key === 'Escape' && active) finish(false, true)
   }
 
   addEventListener('pointermove', move)

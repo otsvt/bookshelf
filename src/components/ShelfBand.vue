@@ -71,7 +71,9 @@ watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
     <h2
       class="w-label pt-7 pr-6 font-display text-8xl font-black tracking-display max-xl:text-6xl max-md:w-auto max-md:pt-4.5 max-md:text-5xl"
     >
-      {{ t(band.id) }}
+      {{ t(band.id) }}<span
+        v-if="!reading && band.books.length" class="ml-2 align-top text-4xl font-bold tabular-nums opacity-55 max-xl:text-2xl max-md:ml-1.5"
+      ><span class="sr-only">, </span>{{ band.books.length }}</span>
     </h2>
 
     <div class="relative min-w-0">

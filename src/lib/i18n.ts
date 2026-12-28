@@ -1,4 +1,5 @@
 import { ref, watchEffect } from 'vue'
+import { groupOf } from './genres.ts'
 import { plural } from './text.ts'
 
 const KEY = 'bookshelf-lang'
@@ -85,11 +86,15 @@ export function t<K extends MessageKey>(key: K, ...args: Args<K>): string {
 }
 
 export const GENRES_EN: Record<string, string> = {
-  Фантастика: 'Science fiction', Фэнтези: 'Fantasy', Детективы: 'Crime', Ужасы: 'Horror', Проза: 'Fiction', Поэзия: 'Poetry',
+  Фантастика: 'Sci-fi and fantasy', Детективы: 'Crime', Ужасы: 'Horror', Проза: 'Fiction', Поэзия: 'Poetry',
   Детские: 'Children’s', Экономика: 'Economics', Политика: 'Politics', Философия: 'Philosophy', История: 'History',
   Биографии: 'Biography', Психология: 'Psychology', Наука: 'Science', 'Нон-фикшн': 'Non-fiction',
 }
-export const genreName = (g: string) => (lang.value === 'en' && GENRES_EN[g]) || g
+const GENRES_RU: Record<string, string> = { Фантастика: 'Фантастика и фэнтези' }
+export function genreName(genre: string) {
+  const g = groupOf(genre)
+  return (lang.value === 'en' ? GENRES_EN : GENRES_RU)[g] ?? g
+}
 
 if (typeof document !== 'undefined') {
   watchEffect(() => {

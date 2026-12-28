@@ -3,7 +3,7 @@ import type { Band, Book, BookData, FilterItem, Status } from '../types.ts'
 import { deleteBooks, loadBooks, onOutsideChange, saveBooks } from './storage.ts'
 import { byOrder, reorder, type Slot } from './order.ts'
 import { authorsOf, norm, sameBook, splitName } from './text.ts'
-import { GENRES } from './genres.ts'
+import { GENRES, groupOf } from './genres.ts'
 import type { IconName } from './icons.ts'
 import { genreName, t } from './i18n.ts'
 
@@ -121,7 +121,7 @@ const tally = (values: string[]) => {
 }
 
 export const genres = computed<FilterItem[]>(() => {
-  const m = tally(books.value.map((b) => b.genre).filter(Boolean))
+  const m = tally(books.value.map((b) => groupOf(b.genre)).filter(Boolean))
   const order = (g: string) => (GENRES.indexOf(g) + 1 || 99)
   return [...m].map(([value, count]) => ({ value, count, strong: genreName(value), soft: '' }))
     .sort((a, b) => order(a.value) - order(b.value))
@@ -146,7 +146,7 @@ export function resetFilter() {
 export const visible = computed(() => {
   const words = norm(filter.query).split(' ').filter(Boolean)
   return books.value.filter((b) => {
-    if (filter.genre && b.genre !== filter.genre) return false
+    if (filter.genre && groupOf(b.genre) !== filter.genre) return false
     if (filter.author && !authorsOf(b).includes(filter.author)) return false
     const text = norm(`${b.title} ${b.author}`)
     return words.every((w) => text.includes(w))

@@ -3,7 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import type { Book, BookData } from '../types.ts'
 import AppIcon from './AppIcon.vue'
 import BookCover from './BookCover.vue'
-import { GENRES } from '../lib/genres.ts'
+import { GENRES, groupOf } from '../lib/genres.ts'
 import { safeCover } from '../lib/backup.ts'
 import { genreName, t } from '../lib/i18n.ts'
 import { shrinkImage } from '../lib/image.ts'
@@ -12,6 +12,10 @@ const { initial = {} } = defineProps<{ heading: string; action: string; initial?
 const emit = defineEmits<{ save: [data: BookData]; cancel: [] }>()
 const pick = ({ title = '', author = '', genre = '', year = '', about = '', cover = '' }: Partial<BookData>): BookData => ({ title, author, genre, year, about, cover })
 const form = reactive(pick(initial))
+const genre = computed({
+  get: () => groupOf(form.genre),
+  set: (v) => (form.genre = v),
+})
 const link = computed({
   get: () => (form.cover.startsWith('data:') ? '' : form.cover),
   set: (v) => (form.cover = v.trim()),
@@ -69,9 +73,9 @@ function save() {
         <div class="flex gap-4">
           <label class="field min-w-0 flex-1">
             {{ t('genre') }}
-            <select v-model="form.genre" class="field-input">
+            <select v-model="genre" class="field-input">
               <option value="">{{ t('noGenre') }}</option>
-              <option v-if="form.genre && !GENRES.includes(form.genre)">{{ form.genre }}</option>
+              <option v-if="genre && !GENRES.includes(genre)">{{ genre }}</option>
               <option v-for="g in GENRES" :key="g" :value="g">{{ genreName(g) }}</option>
             </select>
           </label>

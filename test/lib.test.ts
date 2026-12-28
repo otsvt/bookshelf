@@ -5,8 +5,8 @@ import type { FoundBook } from '../src/types.ts'
 import { authorsOf, norm, plural, sameBook, splitName } from '../src/lib/text.ts'
 import { merge, rank, relevant, searchCatalogs } from '../src/lib/search.ts'
 import { byOrder, reorder } from '../src/lib/order.ts'
-import { GENRES } from '../src/lib/genres.ts'
-import { GENRES_EN, messages } from '../src/lib/i18n.ts'
+import { GENRES, groupOf } from '../src/lib/genres.ts'
+import { GENRES_EN, genreName, messages } from '../src/lib/i18n.ts'
 import { googleSearch } from '../worker/google.ts'
 
 const found = (title: string, author: string, cover: string): FoundBook =>
@@ -63,6 +63,8 @@ test('Google is silently off without a key, other sites are refused', async () =
 test('both languages are fully translated', () => {
   assert.deepEqual(Object.keys(messages.en).sort(), Object.keys(messages.ru).sort())
   assert.deepEqual(Object.keys(GENRES_EN).sort(), [...GENRES].sort())
+  assert.equal(groupOf('Фэнтези'), 'Фантастика')
+  assert.equal(genreName('Фэнтези'), genreName('Фантастика'))
 })
 test('more books are appended without moving or repeating the shown ones', async (t) => {
   const asked: string[] = []

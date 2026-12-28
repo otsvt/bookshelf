@@ -38,4 +38,4 @@ export interface Band {
   books: Book[]
 }
 
-export type Panel = { type: 'book'; id: string } | { type: 'add'; query: string }
+export type Panel = { type: 'book'; id: string } | { type: 'add'; query: string } | { type: 'reel' }

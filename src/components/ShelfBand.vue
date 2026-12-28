@@ -14,8 +14,8 @@ const BACKGROUNDS = { now: 'bg-band-now', want: 'bg-band-want', read: 'bg-band-r
 const ARROW =
   'absolute inset-y-0 my-auto grid size-12 place-items-center rounded-full bg-white shadow-arrow transition-colors hover:bg-mist max-md:hidden'
 
-const props = defineProps<{ band: Band }>()
-defineEmits<{ open: [id: string] }>()
+const props = defineProps<{ band: Band; invite?: boolean }>()
+defineEmits<{ open: [id: string]; spin: [] }>()
 const pinLeaving = usePinned(() => `[data-band="${props.band.id}"] [data-item]`)
 
 const row = ref<HTMLElement | null>(null)
@@ -117,6 +117,10 @@ watch(() => props.band.books.map((b) => b.id).join(), async (now, before) => {
             </div>
           </article>
         </TransitionGroup>
+        <div v-if="invite" class="flex min-h-(--cover-h) flex-wrap items-center gap-x-5 gap-y-3">
+          <button class="chip chip-solid" @click="$emit('spin')"><AppIcon name="dice" />{{ t('reelOpen') }}</button>
+          <p>{{ t('reelInvite') }}</p>
+        </div>
       </div>
 
       <Transition name="fade">

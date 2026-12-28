@@ -5,13 +5,14 @@ import AddBook from './components/AddBook.vue'
 import AppIcon from './components/AppIcon.vue'
 import BookCover from './components/BookCover.vue'
 import BookDetails from './components/BookDetails.vue'
+import BookReel from './components/BookReel.vue'
 import ShelfBand from './components/ShelfBand.vue'
 import SidePanel from './components/SidePanel.vue'
 import TopBar from './components/TopBar.vue'
 import { drag, setGhost, usePinned } from './lib/drag.ts'
 import { t } from './lib/i18n.ts'
 import { look } from './lib/look.ts'
-import { addDemo, bands, books, filter, ready, start, toast, visible } from './lib/shelf.ts'
+import { addDemo, bands, books, canSpin, filter, ready, start, toast, visible } from './lib/shelf.ts'
 
 const HEADING = 'font-display text-8xl font-black wrap-anywhere max-md:text-5xl'
 
@@ -21,9 +22,9 @@ const openBook = computed(() => {
   const p = panel.value
   return p?.type === 'book' ? books.value.find((b) => b.id === p.id) : undefined
 })
-const panelOpen = computed(() => panel.value?.type === 'add' || !!openBook.value)
+const panelOpen = computed(() => !!openBook.value || (!!panel.value && panel.value.type !== 'book'))
 
-const shown = computed(() => bands.value.filter((b) => b.books.length || (drag.book && !drag.flying)))
+const shown = computed(() => bands.value.filter((b) => b.books.length || (b.id === 'now' && canSpin.value) || (drag.book && !drag.flying)))
 const filled = computed(() => bands.value.filter((b) => b.books.length).length)
 
 function undo() {
@@ -46,7 +47,10 @@ onMounted(start)
 
     <main v-if="ready" class="relative flex grow flex-col" :style="{ '--n': Math.max(1, filled) }">
       <TransitionGroup name="band" @before-leave="pinLeaving">
-        <ShelfBand v-for="b in shown" :key="b.id" :band="b" @open="panel = { type: 'book', id: $event }" />
+        <ShelfBand
+          v-for="b in shown" :key="b.id" :band="b" :invite="b.id === 'now' && canSpin"
+          @open="panel = { type: 'book', id: $event }" @spin="panel = { type: 'reel' }"
+        />
       </TransitionGroup>
 
       <section v-if="!books.length" class="grid justify-items-start gap-5 px-side py-32">
@@ -71,6 +75,9 @@ onMounted(start)
     </SidePanel>
     <SidePanel v-else-if="panel?.type === 'add'" :label="t('addBook')" @close="panel = null">
       <AddBook :start="panel.query" @close="panel = null" />
+    </SidePanel>
+    <SidePanel v-else-if="panel?.type === 'reel'" :label="t('reelTitle')" @close="panel = null">
+      <BookReel @close="panel = null" />
     </SidePanel>
   </Transition>
 

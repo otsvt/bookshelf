@@ -10,6 +10,8 @@ export const ICONS = {
   left: 'M15 5l-7 7 7 7',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   edit: 'M4 20l1-4L16.500 4.500l3 3L8 19z',
+  dice: 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8.500 8.500h.01M12 12h.01M15.500 15.500h.01',
+  pointer: 'M6 7h12l-6 9z',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
   save: 'M12 4v11M7 11l5 5 5-5M4 20h16',
   github:

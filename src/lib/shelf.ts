@@ -120,24 +120,30 @@ const tally = (values: string[]) => {
   return m
 }
 
-export const genres = computed<FilterItem[]>(() => {
-  const m = tally(books.value.map((b) => groupOf(b.genre)).filter(Boolean))
+export function genreItems(list: Book[]): FilterItem[] {
+  const m = tally(list.map((b) => groupOf(b.genre)).filter(Boolean))
   const order = (g: string) => (GENRES.indexOf(g) + 1 || 99)
   return [...m].map(([value, count]) => ({ value, count, strong: genreName(value), soft: '' }))
     .sort((a, b) => order(a.value) - order(b.value))
-})
+}
 
-export const authors = computed<FilterItem[]>(() => {
-  const m = tally(books.value.flatMap(authorsOf))
+export function authorItems(list: Book[]): FilterItem[] {
+  const m = tally(list.flatMap(authorsOf))
   return [...m]
     .map(([value, count]) => {
       const { last, first } = splitName(value)
       return { value, count, strong: last, soft: first }
     })
     .sort((a, b) => a.strong.localeCompare(b.strong, 'ru') || a.soft.localeCompare(b.soft, 'ru'))
-})
+}
+
+export const genres = computed(() => genreItems(books.value))
+export const authors = computed(() => authorItems(books.value))
 
 export const isFiltered = computed(() => !!(filter.genre || filter.author || filter.query.trim()))
+
+export const canSpin = computed(() =>
+  !isFiltered.value && !books.value.some((b) => b.status === 'now') && books.value.filter((b) => b.status === 'want').length > 1)
 
 export function resetFilter() {
   Object.assign(filter, { genre: '', author: '', query: '' })

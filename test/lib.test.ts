@@ -5,6 +5,7 @@ import type { FoundBook } from '../src/types.ts'
 import { authorsOf, norm, plural, sameBook, splitName } from '../src/lib/text.ts'
 import { merge, rank, relevant, searchCatalogs } from '../src/lib/search.ts'
 import { byOrder, reorder } from '../src/lib/order.ts'
+import { choose, idle, spinTo } from '../src/lib/reel.ts'
 import { GENRES, groupOf } from '../src/lib/genres.ts'
 import { GENRES_EN, genreName, messages } from '../src/lib/i18n.ts'
 import { googleSearch } from '../worker/google.ts'
@@ -23,6 +24,29 @@ test('book comparison ignores ё, case and punctuation', () => {
   assert.deepEqual(authorsOf({ author: 'А Б, В Г' }), ['А Б', 'В Г'])
 })
 test('Russian plurals', () => assert.deepEqual([1, 3, 11, 25].map((n) => plural(n, 'а', 'б', 'в')), ['а', 'б', 'в', 'в']))
+test('the reel stops on the chosen book', () => {
+  for (const pool of [['a', 'b'], ['a', 'b', 'c', 'd', 'e']]) {
+    let { strip, at } = idle(pool)
+    let last = ''
+    for (let i = 0; i < 200; i++) {
+      const seen = strip[at]
+      const book = choose(pool, last)
+      assert.notEqual(book, last)
+      const next = spinTo(strip, at, pool, book)
+      assert.equal(next.strip[next.from], seen)
+      assert.equal(next.strip[next.to]?.item, book)
+      assert.notEqual(next.strip[next.to - 1]?.item, book)
+      assert.equal(next.strip.length, next.to + 7)
+      ;({ strip } = next)
+      at = next.to
+      last = book
+    }
+  }
+  const counts = new Map<string, number>()
+  for (let i = 0; i < 4000; i++) { const b = choose(['a', 'b', 'c', 'd']); counts.set(b, (counts.get(b) ?? 0) + 1) }
+  for (const n of counts.values()) assert.ok(n > 850 && n < 1150)
+})
+
 test('genres are reduced to a short list', () => {
   const votes = (label: string) => ({ classificatory: { genre_group: [{ genre_group_id: 1, genre: [{ label, percent: 1 }] }] } })
   assert.equal(genreFromFantlab(votes('Фантастика')), 'Фантастика')

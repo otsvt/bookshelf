@@ -221,6 +221,11 @@
     }
   }
 
+  .reel {
+    --tile: clamp(110px, calc((100vh - 520px) / 1.5), 210px);
+    --step: calc(var(--tile) + --spacing(4));
+  }
+
   .step-aside {
     --step: calc(var(--cover-w) + --spacing(5.5));
     translate: calc(var(--step) * var(--steps)) 0;

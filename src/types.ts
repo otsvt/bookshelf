@@ -38,4 +38,17 @@ export interface Band {
   books: Book[]
 }
 
+export interface SyncChange {
+  id: string
+  updatedAt: number
+  data: string | null
+}
+
+export interface SyncAnswer {
+  account: string
+  cursor: number
+  more: boolean
+  rows: SyncChange[]
+}
+
 export type Panel = { type: 'book'; id: string } | { type: 'add'; query: string } | { type: 'reel' }

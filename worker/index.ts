@@ -1,13 +1,17 @@
+import { finishLogin, logout, startLogin } from './auth.ts'
+import type { Env } from './db.ts'
 import { googleSearch } from './google.ts'
-
-interface Env {
-  GOOGLE_KEY?: string
-}
+import { sync } from './sync.ts'
 
 export default {
-  fetch(request: Request, env: Env): Response | Promise<Response> {
-    const { pathname } = new URL(request.url)
-    if (pathname === '/api/google') return googleSearch(request, env.GOOGLE_KEY)
-    return new Response('Not found', { status: 404 })
+  async fetch(request: Request, env: Env): Promise<Response> {
+    switch (new URL(request.url).pathname) {
+      case '/api/google': return googleSearch(request, env.GOOGLE_KEY)
+      case '/api/auth/google': return startLogin(request, env)
+      case '/api/auth/callback': return finishLogin(request, env)
+      case '/api/auth/out': return logout(request, env)
+      case '/api/sync': return sync(request, env)
+      default: return new Response('Not found', { status: 404 })
+    }
   },
 }

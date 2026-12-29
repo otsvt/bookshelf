@@ -4,7 +4,7 @@ import type { Book, BookData } from '../types.ts'
 import AppIcon from './AppIcon.vue'
 import BookCover from './BookCover.vue'
 import { GENRES, groupOf } from '../lib/genres.ts'
-import { safeCover } from '../lib/backup.ts'
+import { safeCover } from '../lib/book.ts'
 import { genreName, t } from '../lib/i18n.ts'
 import { shrinkImage } from '../lib/image.ts'
 

@@ -2,9 +2,11 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import FilterMenu from './FilterMenu.vue'
+import SyncMenu from './SyncMenu.vue'
 import { authors, books, filter, genres, hasDemo, isFiltered, removeDemo, resetFilter } from '../lib/shelf.ts'
 import { genreName, lang, LANGS, setLang, t } from '../lib/i18n.ts'
 import { loadFromFile, saveToFile } from '../lib/backup.ts'
+import { sync } from '../lib/sync.ts'
 import { calm, resizeFrom } from '../lib/motion.ts'
 
 const REPOSITORY = 'https://github.com/otsvt/bookshelf'
@@ -78,7 +80,7 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
       />
     </nav>
 
-    <div class="flex min-w-0 items-center gap-2">
+    <div class="flex min-w-0 items-center gap-2 max-md:gap-1">
       <div
         ref="searchBox" class="rounded-lg transition-colors max-md:mr-auto"
         :class="{ 'w-80 min-w-0 bg-ink/7 focus-within:inset-ring focus-within:inset-ring-ink max-md:w-0 max-md:flex-1': searching }"
@@ -97,7 +99,7 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
       </div>
 
       <button
-        ref="addButton" class="chip chip-solid max-lg:px-3 max-md:gap-1 max-md:px-3.5 max-md:py-2" :aria-label="t('addBook')"
+        ref="addButton" class="chip chip-solid max-lg:px-3 max-md:gap-1 max-md:px-2.5 max-md:py-2" :aria-label="t('addBook')"
         @click="emit('add')"
       >
         <AppIcon name="plus" />
@@ -106,7 +108,7 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
 
       <div class="ml-1.5 flex text-base max-md:ml-0 max-md:text-sm" role="group" :aria-label="t('language')">
         <button
-          v-for="l in LANGS" :key="l" class="px-1.5 py-2 transition-opacity hover:opacity-100"
+          v-for="l in LANGS" :key="l" class="px-1.5 py-2 transition-opacity max-md:px-1 hover:opacity-100"
           :class="lang === l ? 'underline decoration-2 underline-offset-4' : 'opacity-50'"
           :aria-pressed="lang === l" @click="setLang(l)"
         >
@@ -114,9 +116,11 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
         </button>
       </div>
 
+      <SyncMenu />
+
       <div ref="moreRoot" class="relative">
         <button
-          class="chip p-3 max-md:px-2 max-md:py-2" :aria-label="t('more')" :aria-expanded="more" @click="more = !more"
+          class="chip p-3 max-md:px-1.5 max-md:py-2" :aria-label="t('more')" :aria-expanded="more" @click="more = !more"
         >
           <AppIcon name="more" class="stroke-3" />
         </button>
@@ -129,7 +133,7 @@ onBeforeUnmount(() => { removeEventListener('pointerdown', outside); removeEvent
             <button class="menu-item" @click="run(() => picker?.click())"><AppIcon name="load" />{{ t('loadFile') }}</button>
             <button v-if="hasDemo" class="menu-item" @click="run(removeDemo)"><AppIcon name="trash" />{{ t('removeDemo') }}</button>
             <a class="menu-item" :href="REPOSITORY" target="_blank" rel="noopener" @click="more = false"><AppIcon name="github" />{{ t('viewOnGithub') }}</a>
-            <p class="mt-1.5 border-t border-ink/10 p-3 text-sm font-normal opacity-75">{{ t('storageNote') }}</p>
+            <p class="mt-1.5 border-t border-ink/10 p-3 text-sm font-normal opacity-75">{{ sync.on ? t('syncNote') : t('storageNote') }}</p>
           </div>
         </Transition>
         <input ref="picker" type="file" accept=".json,application/json" hidden @change="fromFile" />

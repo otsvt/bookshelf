@@ -1,6 +1,7 @@
 import { computed, reactive, ref } from 'vue'
 import type { Band, Book, BookData, FilterItem, Status } from '../types.ts'
 import { deleteBooks, loadBooks, onOutsideChange, saveBooks } from './storage.ts'
+import { stamp } from './book.ts'
 import { byOrder, reorder, type Slot } from './order.ts'
 import { authorsOf, norm, sameBook, splitName } from './text.ts'
 import { GENRES, groupOf } from './genres.ts'
@@ -31,7 +32,7 @@ const guard = (promise: Promise<unknown>) =>
     notify(t('saveFailed'))
   })
 
-const refresh = async () => {
+export const refresh = async () => {
   books.value = await loadBooks()
 }
 
@@ -60,7 +61,7 @@ export function addBook(data: BookData, status: Status) {
 export function updateBook(id: string, patch: Partial<Book>) {
   const book = books.value.find((b) => b.id === id)
   if (!book) return
-  Object.assign(book, patch, { updatedAt: Date.now() })
+  Object.assign(book, patch, { updatedAt: stamp(book.updatedAt) })
   guard(saveBooks([book]))
 }
 
@@ -75,7 +76,7 @@ export function moveBook(id: string, status: Status, { undo = false } = {}) {
 export function placeBook(id: string, status: Status, slot: Slot) {
   const places = reorder(books.value.filter((b) => b.status === status), id, slot)
   const changed = books.value.filter((b) => places.has(b.id))
-  for (const b of changed) Object.assign(b, { movedAt: places.get(b.id), updatedAt: Date.now(), ...(b.id === id ? { status } : {}) })
+  for (const b of changed) Object.assign(b, { movedAt: places.get(b.id), updatedAt: stamp(b.updatedAt), ...(b.id === id ? { status } : {}) })
   guard(saveBooks(changed))
 }
 
@@ -83,10 +84,11 @@ export function removeBook(id: string) {
   const book = books.value.find((b) => b.id === id)
   if (!book) return
   books.value = books.value.filter((b) => b.id !== id)
-  guard(deleteBooks([id]))
+  guard(deleteBooks([book]))
   notify(t('removed', book.title), () => {
-    books.value.push(book)
-    guard(saveBooks([book]))
+    const back = { ...book, updatedAt: stamp(stamp(book.updatedAt)) }
+    books.value.push(back)
+    guard(saveBooks([back]))
   })
 }
 
@@ -94,7 +96,7 @@ export function mergeBooks(incoming: Book[]) {
   const fresh = incoming.filter((b) => {
     const mine = books.value.find((x) => x.id === b.id)
     return mine ? b.updatedAt > mine.updatedAt : !findSame(b)
-  })
+  }).map((b) => (b.demo ? b : { ...b, updatedAt: stamp(b.updatedAt) }))
   const ids = new Set(fresh.map((b) => b.id))
   books.value = [...books.value.filter((b) => !ids.has(b.id)), ...fresh]
   guard(saveBooks(fresh))
@@ -109,9 +111,9 @@ export async function addDemo() {
 }
 
 export function removeDemo() {
-  const ids = books.value.filter((b) => b.demo).map((b) => b.id)
+  const samples = books.value.filter((b) => b.demo)
   books.value = books.value.filter((b) => !b.demo)
-  guard(deleteBooks(ids))
+  guard(deleteBooks(samples))
 }
 
 const tally = (values: string[]) => {

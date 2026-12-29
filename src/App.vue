@@ -13,6 +13,7 @@ import { drag, setGhost, usePinned } from './lib/drag.ts'
 import { t } from './lib/i18n.ts'
 import { look } from './lib/look.ts'
 import { addDemo, bands, books, canSpin, filter, ready, start, toast, visible } from './lib/shelf.ts'
+import { startSync } from './lib/sync.ts'
 
 const HEADING = 'font-display text-8xl font-black wrap-anywhere max-md:text-5xl'
 
@@ -37,7 +38,10 @@ async function add(query = '') {
   panel.value = { type: 'add', query }
 }
 const pinLeaving = usePinned(() => '[data-band]')
-onMounted(start)
+onMounted(async () => {
+  await start()
+  await startSync()
+})
 </script>
 
 <template>
